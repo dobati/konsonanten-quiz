@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konsonantenerwerb 0–6</title>
+<style>
+:root{
+  --bg:#f7f6f2; --surface:#ffffff; --surface-2:#f0eee8; --ink:#1d1f24; --ink-2:#4a4f59; --ink-3:#7b808a;
+  --line:#e2dfd7; --line-2:#cfcbc1; --accent:#c2410c; --ok:#15803d; --warn:#b45309; --focus:#2563eb;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b; --surface:#1e2127; --surface-2:#262a31; --ink:#eceae4; --ink-2:#b9bcc4; --ink-3:#8a8f99;
+    --line:#2f343c; --line-2:#3d434d; --accent:#fb923c; --ok:#4ade80; --warn:#fbbf24; --focus:#60a5fa;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b; --surface:#1e2127; --surface-2:#262a31; --ink:#eceae4; --ink-2:#b9bcc4; --ink-3:#8a8f99;
+  --line:#2f343c; --line-2:#3d434d; --accent:#fb923c; --ok:#4ade80; --warn:#fbbf24; --focus:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.ipa{font-family:"Charis SIL","Doulos SIL","Gentium Plus","Noto Sans","Lucida Grande","Segoe UI",sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 48px}
+header h1{font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0;color:var(--ink-2);max-width:820px}
+.controls{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;margin:22px 0 16px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.ctl label,.ctl .lbl{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:6px}
+.age-ctl{flex:1 1 320px;min-width:260px}
+.age-row{display:flex;align-items:center;gap:14px}
+.age-read{font-variant-numeric:tabular-nums;font-weight:700;font-size:22px;min-width:96px}
+.age-read small{font-size:12px;font-weight:500;color:var(--ink-3);display:block;line-height:1}
+input[type=range]{flex:1;accent-color:var(--accent);height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s,color .15s}
+.chip:hover{border-color:var(--ink-3);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--surface-2);color:var(--ink);border-color:var(--ink-2);font-weight:600}
+.chip[aria-pressed="false"]{opacity:.55}
+.chip .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chip:focus-visible,.row:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+select{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);max-width:100%}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.chart{padding:8px 16px 14px;position:relative}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--ink-2);padding:10px 2px 12px;border-bottom:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-acq{width:26px;height:10px;border-radius:3px;background:var(--ink-2)}
+.lg-ext{width:26px;height:10px;border-radius:3px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink-2) 45%,transparent) 0 3px,transparent 3px 6px);border:1px solid color-mix(in srgb,var(--ink-2) 55%,transparent)}
+.lg-dia{width:9px;height:9px;transform:rotate(45deg);background:var(--surface);border:2px solid var(--ink-2)}
+.lg-dia.f{border-radius:50%;transform:none}
+.lg-line{width:2px;height:14px;background:var(--accent)}
+
+.grid{--lab:172px;position:relative}
+.axis{display:grid;grid-template-columns:var(--lab) 1fr;position:sticky;top:0;z-index:3;background:var(--surface);padding-top:8px}
+.ticks{position:relative;height:26px;border-bottom:1px solid var(--line-2)}
+.tick{position:absolute;bottom:4px;transform:translateX(-50%);font-size:12px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tick.minor{font-weight:400;color:var(--ink-3);font-size:10.5px}
+.grp{display:grid;grid-template-columns:var(--lab) 1fr;align-items:center;margin-top:10px}
+.grp h3{margin:0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:7px;color:var(--ink-2);padding:4px 0}
+.grp h3 i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.row{display:grid;grid-template-columns:var(--lab) 1fr;align-items:center;min-height:38px;border-radius:8px;cursor:pointer;background:none;border:0;padding:0;width:100%;text-align:left;color:inherit;font:inherit;transition:opacity .2s,background .15s}
+.row:hover{background:var(--surface-2)}
+.row.sel{background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
+.row.dim{opacity:.22}
+.rlab{display:flex;align-items:center;gap:10px;padding-left:10px;min-width:0}
+.rlab .sym{font-size:22px;width:34px;text-align:center;flex:none;line-height:1}
+.rlab .st{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st b{font-weight:600}
+.st.s0{color:var(--ink-3)} .st.s1{color:var(--warn)} .st.s2{color:var(--ink-2)} .st.s3{color:var(--ok)}
+.track{position:relative;height:38px}
+.gl{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.gl.major{background:var(--line-2)}
+.bar{position:absolute;top:11px;height:16px;border-radius:4px}
+.bar.acq{background:var(--c)}
+.bar.ext{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 50%,transparent) 0 3px,transparent 3px 6px);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);border-left:0;border-radius:0 4px 4px 0}
+.bar .bl{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:600;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.endlab{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;color:var(--ink-2);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:11px}
+.dia{position:absolute;top:13px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:var(--surface);border:2px solid var(--c);z-index:1}
+.dia.f{border-radius:50%;transform:none;border-width:2px;border-style:solid;background:color-mix(in srgb,var(--c) 30%,var(--surface))}
+.dia:hover{background:var(--c)}
+.dia.g{border-style:dashed;background:var(--surface)}
+.bar.ext.guess{background:none;border:1.5px dashed color-mix(in srgb,var(--c) 70%,transparent);border-left:0}
+.bar.pt{min-width:6px;border-radius:3px}
+.sline{position:absolute;top:18px;height:2px;left:0;background:color-mix(in srgb,var(--c) 45%,transparent)}
+.srow .rlab .sym{font-size:13px;width:auto;text-align:left;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .rlab{padding-right:6px;overflow:hidden}
+.ageline{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);z-index:2;pointer-events:none;margin-left:-1px}
+.ageline::before{content:"";position:absolute;top:-4px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.lines{position:absolute;top:34px;bottom:0;right:0;left:var(--lab);pointer-events:none}
+
+.nonorm{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.nonorm h3{margin:0 0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-2)}
+.nonorm .chips .chip{font-size:16px;padding:3px 12px}
+
+.detail{position:sticky;top:16px;padding:20px 20px 18px;max-height:calc(100vh - 32px);overflow:auto}
+.detail .empty{color:var(--ink-3);font-size:14px;padding:30px 4px;text-align:center}
+.dh{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.dh .big{font-size:52px;line-height:1;width:76px;height:76px;border-radius:14px;display:grid;place-items:center;color:#fff;background:var(--c);flex:none}
+.dh h2{margin:0;font-size:17px;line-height:1.3}
+.dh .tag{font-size:12px;color:var(--ink-3);margin-top:3px}
+.feat{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 14px}
+.feat span{font-size:12px;background:var(--surface-2);border-radius:6px;padding:2px 8px;color:var(--ink-2)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.kv div{background:var(--surface-2);border-radius:10px;padding:9px 11px}
+.kv small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:600}
+.kv b{font-size:18px;font-variant-numeric:tabular-nums}
+.sec{margin:14px 0 0}
+.sec h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.sec ul{margin:0;padding:0;list-style:none}
+.sec li{padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.sec li:first-child{border-top:0}
+.sub{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sub .to{font-size:16px;min-width:44px}
+.plink{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.pdef{font-size:12.5px;color:var(--ink-2);margin-top:3px;display:none}
+.pdef.open{display:block}
+.ov{display:flex;justify-content:space-between;gap:10px}
+.ov .a{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;max-width:55%}
+.badge{display:inline-block;font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;margin-left:4px}
+.badge.phys{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.badge.chk{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+.src{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.note{font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border-radius:8px;padding:8px 10px;margin-top:12px}
+
+.procbox{font-size:13px;color:var(--ink-2);margin-top:8px;min-height:0}
+.foot{margin-top:22px;padding:18px 20px;font-size:13px;color:var(--ink-2)}
+.foot h3{margin:0 0 6px;font-size:13px;color:var(--ink)}
+.foot ul{margin:0 0 12px;padding-left:18px}
+.foot li{margin:3px 0}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:6px 9px;border-radius:7px;max-width:260px;box-shadow:var(--shadow);opacity:0;transition:opacity .1s}
+.tip.on{opacity:1}
+.themebtn{float:right;margin-top:4px}
+
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .detail{position:static;max-height:none}
+}
+@media (max-width:600px){
+  .wrap{padding:18px 16px 36px}
+  header h1{font-size:22px}
+  .grid{--lab:62px}
+  .rlab{padding-left:4px;gap:4px}
+  .rlab .st{display:none}
+  .tick.minor{display:none}
+  .chart{padding:6px 8px 12px}
+  .endlab{display:none}
+  .bar .bl{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="chip themebtn" id="theme" type="button" aria-label="Hell/Dunkel umschalten">◐ Hell/Dunkel</button>
+    <h1>Konsonantenerwerb im Deutschen · 0–6 Jahre</h1>
+    <p>Farbiger Balken = <b>Erwerbsalter</b> (artikulatorisch verfügbar). Schraffur bis <b>„meist korrekt ab“</b> = bis die datierten phonologischen Prozesse überwunden sind. Rauten = Alter, bis zu dem einzelne Ersatzprozesse überwunden sind (können auch vor dem Erwerbsalter liegen, z. B. /s/ → [t]). <b>Auf einen Laut klicken</b> für Details; mit dem Regler das Alter eines Kindes einstellen.</p>
+  </header>
+
+  <section class="controls" aria-label="Steuerung">
+    <div class="ctl age-ctl">
+      <label for="age">Alter des Kindes</label>
+      <div class="age-row">
+        <div class="age-read"><span id="ageRead">3;0</span><small>Jahre;Monate</small></div>
+        <input type="range" id="age" min="0" max="72" step="1" value="36" aria-describedby="ageRead">
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="lbl">Lautgruppe</span>
+      <div class="chips" id="groupChips"></div>
+    </div>
+    <div class="ctl">
+      <label for="proc">Prozess hervorheben</label>
+      <select id="proc"><option value="">– alle Laute –</option></select>
+      <div class="procbox" id="procDef"></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section class="card chart" aria-label="Zeitstrahl">
+      <div class="legend">
+        <span><i class="lg-acq"></i>Erwerbsalter</span>
+        <span><i class="lg-ext"></i>bis „meist korrekt“</span>
+        <span><i class="lg-dia"></i>Prozess überwunden</span>
+        <span><i class="lg-dia f"></i>abweichende Grenze nach F</span>
+        <span><i class="lg-dia" style="border-style:dashed"></i>vermutet (nicht dokumentiert)</span>
+        <span><i class="lg-line"></i>gewähltes Alter</span>
+      </div>
+      <div class="grid" id="grid">
+        <div class="axis"><div></div><div class="ticks" id="ticks"></div></div>
+        <div id="rows"></div>
+        <div class="lines" id="lines"><div class="ageline" id="ageline"></div></div>
+      </div>
+      <div class="nonorm">
+        <h3>Ohne Altersnorm in K/F</h3>
+        <div class="chips" id="nonorm"></div>
+      </div>
+    </section>
+
+    <aside class="card detail" id="detail" aria-live="polite">
+      <div class="empty">Laut im Zeitstrahl anklicken,<br>um Name, Ersetzungsprozesse<br>und Überwindungsalter zu sehen.</div>
+    </aside>
+  </div>
+
+  <section class="card foot">
+    <h3>Hinweise</h3>
+    <ul id="notes"></ul>
+    <h3>Quellen</h3>
+    <ul id="sources"></ul>
+  </section>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const groups = [{"id":"plos","label":"Plosive","one":"Plosiv","color":"#3b6fd8"},{"id":"nas","label":"Nasale","one":"Nasal","color":"#1a9e8f"},{"id":"fri","label":"Frikative","one":"Frikativ","color":"#e07b39"},{"id":"aff","label":"Affrikaten","one":"Affrikate","color":"#8a5cd1"},{"id":"app","label":"Approximanten","one":"Approximant","color":"#c8457a"},{"id":"r","label":"r-Laute","one":"r-Laut","color":"#6f8f1f"}];
+const processes = {"Lenisierung":"Stimmgebung: Die stimmhafte Variante des Konsonanten wird verwendet. Z. B. /t/ → /d/.","Vorverlagerung / Alveolarisierung":"Ein Laut wird durch einen weiter vorne gebildeten, sonst merkmalsgleichen Laut ersetzt; „Alveolarisierung“ nennt den Ersatzort. Z. B. /ʃ/ → /s/.","Rückverlagerung":"Ein Laut wird durch einen weiter hinten gebildeten, sonst merkmalsgleichen Laut ersetzt. Z. B. /b/ → /d/.","Alveolarisierung":"Genauere Bezeichnung einer Vor- oder Rückverlagerung: Der Ersatzlaut wird alveolar gebildet. Z. B. /ʃ/ → /s/.","Labialisierung":"Genauere Bezeichnung einer Verlagerung: Der Ersatzlaut wird labial gebildet. Z. B. /s/ → /f/.","Plosivierung":"Ein – zumeist frikativer – Laut wird durch einen sonst merkmalsgleichen Plosiv ersetzt. Z. B. /f/ → /p/.","Deaffrizierung":"Eine Affrikate wird auf ihren frikativen Lautanteil reduziert. Z. B. /ts/ → /s/.","Denasalierung":"Ein nasaler Konsonant wird durch einen oralen ersetzt. Z. B. /m/ → /v/.","Glottalisierung":"Öffnung: Ein Konsonant – oft /ʀ/ – wird durch einen glottalen Laut (/h/ oder /ʔ/) ersetzt. Z. B. /ʀ/ → /h/.","Lateralisierung":"Ein Laut – meist ein Liquid bzw. Approximant – wird durch ein /l/ ersetzt. Z. B. /j/ → /l/.","Liquidenersetzung":"Ersetzung von Liquiden, z. B. /j/ durch /l/ oder umgekehrt. Z. B. /l/ → /j/.","Assimilation":"Harmonisierung: Ein Laut wird ganz oder in einem Merkmal an einen anderen Laut im Wort angeglichen. Z. B. /fuːs/ → /fuːf/.","Kontaktassimilation":"Angleichung in direkter Nachbarschaft. Z. B. /tʀ/ → /kʀ/.","Reduktion von Konsonantenverbindungen (initial)":"Ein Konsonantencluster wird auf den ersten, zweiten oder ggf. dritten Konsonanten reduziert. Z. B. /bluːmə/ → /buːmə/.","Tilgung finaler Konsonanten":"Silbenöffnung: Ein (silben)finaler Konsonant wird ausgelassen, sodass die Silbe auf einen Vokal endet. Z. B. /gaːbəl/ → /gaːbə/.","Tilgung silbenfinaler Konsonanten":"Silbenöffnung innerhalb des Wortes: Ein silbenfinaler Konsonant wird ausgelassen.","Tilgung unbetonter Silben":"Auslassung (Elision, Tilgung) einer unbetonten Silbe. Z. B. /gəziçt/ → /ziçt/."};
+const consonants = [{"ipa":"p","g":"plos","name":"stimmloser bilabialer Plosiv","voice":"stimmlos","place":"bilabial","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["b","Lenisierung"]],"over":[["Lenisierung → [b]",2.5,"ca. 2;6",null,""]],"correct":2.5},{"ipa":"b","g":"plos","name":"stimmhafter bilabialer Plosiv","voice":"stimmhaft","place":"bilabial","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[],"over":[],"subsText":"missing data","correct":2},{"ipa":"t","g":"plos","name":"stimmloser alveolarer Plosiv","voice":"stimmlos","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["d","Lenisierung"],["k","Rückverlagerung"],["p","Labialisierung"]],"over":[["Lenisierung → [d]",2.5,"ca. 2;6",null,""],["Rückverlagerung → [k]",null,"keine physiologische Frist",null,""],["Labialisierung → [p]",null,"keine physiologische Frist",null,""]],"correct":2.5},{"ipa":"d","g":"plos","name":"stimmhafter alveolarer Plosiv","voice":"stimmhaft","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["g","Rückverlagerung"],["b","Labialisierung"]],"over":[["Rückverlagerung → [g]",null,"keine physiologische Frist",null,""],["Labialisierung → [b]",null,"keine physiologische Frist",null,""]],"correct":2},{"ipa":"k","g":"plos","name":"stimmloser velarer Plosiv","voice":"stimmlos","place":"velar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["t","Vorverlagerung / Alveolarisierung"]],"over":[["Vorverlagerung / Alveolarisierung → [t]",3.5,"ca. 3;6",null,"F S. 74, Tab. 2.12"]],"correct":3.5},{"ipa":"g","g":"plos","name":"stimmhafter velarer Plosiv","voice":"stimmhaft","place":"velar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["d","Vorverlagerung / Alveolarisierung"]],"over":[["Vorverlagerung / Alveolarisierung → [d]",3.5,"ca. 3;6",null,"F S. 74, Tab. 2.12"]],"correct":3.5},{"ipa":"m","g":"nas","name":"bilabialer Nasal","voice":"stimmhaft","place":"bilabial","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["b","Denasalierung"],["n","Alveolarisierung"]],"over":[["Denasalierung → [b]",null,"keine physiologische Frist",null,""],["Alveolarisierung → [n]",null,"missing data",null,""],["Assimilation",3,"ca. 3;0, nur sporadisch",null,"F S. 74, Tab. 2.12"]],"correct":3},{"ipa":"n","g":"nas","name":"alveolarer Nasal","voice":"stimmhaft","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["d","Denasalierung"],["m","Labialisierung"],["ŋ","Rückverlagerung"]],"over":[["Denasalierung → [d]",null,"keine physiologische Frist",null,""],["Labialisierung → [m]",null,"keine physiologische Frist",null,""],["Rückverlagerung → [ŋ]",null,"keine physiologische Frist",null,""],["Assimilation",3,"ca. 3;0, nur sporadisch",null,"F S. 74, Tab. 2.12"]],"correct":3},{"ipa":"ŋ","g":"nas","name":"velarer Nasal","voice":"stimmhaft","place":"velar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["n","Vorverlagerung / Alveolarisierung"]],"over":[["Vorverlagerung / Alveolarisierung → [n]",3.5,"K: ca. 3;6",null,"K"],["Vorverlagerung / Alveolarisierung → [n]",2.5,"F: ca. 2;6",null,"F S. 74, Tab. 2.12"]],"correct":3.5},{"ipa":"h","g":"fri","name":"stimmloser glottaler Frikativ","voice":"stimmlos","place":"glottal","status":"Phonem","note":"Keine separate Prozessnorm.","src":"K Tab. 3.12","acq":[1.5,2],"subs":[],"over":[],"subsText":"missing data","correct":2},{"ipa":"f","g":"fri","name":"stimmloser labiodentaler Frikativ","voice":"stimmlos","place":"labiodental","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2,2.5],"subs":[["p","Plosivierung"],["v","Lenisierung"]],"over":[["Plosivierung → [p]",2.5,"ca. 2;6, nur vereinzelt",null,""],["Lenisierung → [v]",2.5,"ca. 2;6",null,""]],"correct":2.5},{"ipa":"v","g":"fri","name":"stimmhafter labiodentaler Frikativ","voice":"stimmhaft","place":"labiodental","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2,2.5],"subs":[["b","Plosivierung"]],"over":[["Plosivierung → [b]",2.5,"ca. 2;6, nur vereinzelt",null,""]],"correct":2.5},{"ipa":"ç","g":"fri","name":"stimmloser palataler Frikativ","voice":"stimmlos","place":"palatal","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["s","Vorverlagerung / Alveolarisierung"],["t","Plosivierung"]],"over":[["Vorverlagerung / Alveolarisierung → [s]",4,"ca. 4;0",null,"F S. 74, Tab. 2.12"],["Plosivierung → [t]",2.5,"ca. 2;6, nur vereinzelt",null,""]],"correct":4},{"ipa":"x","g":"fri","name":"stimmloser velarer Frikativ","voice":"stimmlos","place":"velar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["k","Plosivierung"]],"over":[["Plosivierung → [k]",2.5,"ca. 2;6, nur vereinzelt",null,""]],"correct":3},{"ipa":"s","g":"fri","name":"stimmloser alveolarer Frikativ","voice":"stimmlos","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[3.5,5],"subs":[["t","Plosivierung"],["ç","Rückverlagerung"]],"over":[["Plosivierung → [t]",2.5,"ca. 2;6, nur vereinzelt",null,""],["Rückverlagerung → [ç]",3,"ca. 3;0",null,"K"]],"correct":5},{"ipa":"z","g":"fri","name":"stimmhafter alveolarer Frikativ","voice":"stimmhaft","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[3.5,5],"subs":[["d","Plosivierung"]],"over":[["Plosivierung → [d]",2.5,"ca. 2;6, nur vereinzelt",null,""]],"correct":5},{"ipa":"ʃ","g":"fri","name":"stimmloser postalveolarer Frikativ","voice":"stimmlos","place":"postalveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[3.5,5],"subs":[["s","Vorverlagerung / Alveolarisierung"],["ç","Rückverlagerung"],["t","Plosivierung"]],"over":[["Vorverlagerung / Alveolarisierung → [s]",5,"ca. 5;0",null,"F S. 74, Tab. 2.12"],["Rückverlagerung → [ç]",3,"ca. 3;0",null,"F S. 74, Tab. 2.12"],["Plosivierung → [t]",2.5,"ca. 2;6, nur vereinzelt",null,""]],"correct":5},{"ipa":"ʒ","g":"fri","name":"stimmhafter postalveolarer Frikativ","voice":"stimmhaft","place":"postalveolar","status":"Lehnwortlaut","note":"Keine Altersnorm in K/F.","src":"","acq":null,"subs":[["z","Vorverlagerung / Alveolarisierung"],["d","Plosivierung"]],"over":[["Vorverlagerung / Alveolarisierung → [z]",null,"missing data",null,""],["Plosivierung → [d]",null,"missing data",null,""]],"correct":null},{"ipa":"χ","g":"fri","name":"stimmloser uvularer Frikativ","voice":"stimmlos","place":"uvular","status":"Allophon","note":"Ersetzungen: missing data.","src":"","acq":null,"subs":[],"over":[],"subsText":"missing data","correct":null},{"ipa":"ɦ","g":"fri","name":"stimmhafter glottaler Frikativ","voice":"stimmhaft","place":"glottal","status":"Allophon","note":"Ersetzungen: missing data.","src":"","acq":null,"subs":[],"over":[],"subsText":"missing data","correct":null},{"ipa":"ʝ","g":"fri","name":"stimmhafter palataler Frikativ","voice":"stimmhaft","place":"palatal","status":"Allophon","note":"K Tab. 3.3: [ʝ] wie in „Jacke“. Erwerbsalter steht bei /j/ (K Tab. 3.12).","src":"","acq":null,"subs":[],"over":[],"subsText":"missing data","correct":null},{"ipa":"ð","g":"fri","name":"stimmhafter dentaler Frikativ","voice":"stimmhaft","place":"dental","status":"nicht im Deutschen","note":"Nicht relevant.","src":"","acq":null,"subs":[],"over":[],"subsText":"missing data","correct":null},{"ipa":"θ","g":"fri","name":"stimmloser dentaler Frikativ","voice":"stimmlos","place":"dental","status":"nicht im Deutschen","note":"Nicht relevant.","src":"","acq":null,"subs":[],"over":[],"subsText":"missing data","correct":null},{"ipa":"p͡f","g":"aff","name":"stimmlose labiodentale Affrikate","voice":"stimmlos","place":"labiodental","status":"Phonem","note":"Labiodental: K Tab. 3.5 notiert [pf̪]. Alte Tabelle: „bilabiale“.","src":"K Tab. 3.12","acq":[2,2.5],"subs":[["f / p","Deaffrizierung"]],"over":[["Deaffrizierung → [f], [p]",2.5,"ca. 2;6",null,"F S. 74, Tab. 2.12"]],"correct":2.5},{"ipa":"t͡s","g":"aff","name":"stimmlose alveolare Affrikate","voice":"stimmlos","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[3.5,5],"subs":[["s / t","Deaffrizierung"]],"over":[["Deaffrizierung → [s], [t]",2.5,"ca. 2;6",null,"F S. 74, Tab. 2.12"]],"correct":5},{"ipa":"t͡ʃ","g":"aff","name":"stimmlose postalveolare Affrikate","voice":"stimmlos","place":"postalveolar","status":"Lehnwortlaut","note":"Im Deutschen oft nicht als eigenes Phonem gewertet.","src":"","acq":null,"subs":[["ʃ / t","Deaffrizierung"],["t͡s","Vorverlagerung / Alveolarisierung"]],"over":[["Deaffrizierung → [ʃ], [t]",null,"missing data",null,""],["Vorverlagerung / Alveolarisierung → [t͡s]",null,"missing data",null,""]],"correct":null},{"ipa":"d͡ʒ","g":"aff","name":"stimmhafte postalveolare Affrikate","voice":"stimmhaft","place":"postalveolar","status":"Lehnwortlaut","note":"","src":"","acq":null,"subs":[["ʒ / d","Deaffrizierung"]],"over":[["Deaffrizierung → [ʒ], [d]",null,"missing data",null,""]],"correct":null},{"ipa":"l","g":"app","name":"stimmhafter alveolarer Lateral (lateraler Approximant)","voice":"stimmhaft","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["j","Liquidenersetzung"]],"over":[["Liquidenersetzung → [j]",2,"ca. 2;0",null,""]],"correct":2},{"ipa":"j","g":"app","name":"stimmhafter palataler Approximant","voice":"stimmhaft","place":"palatal","status":"Phonem","note":"K Tab. 3.12 notiert [ʝ] (Jacke, vgl. Tab. 3.3); hier unter /j/ geführt.","src":"K Tab. 3.12 (als [ʝ])","acq":[2.5,3],"subs":[["l","Lateralisierung"]],"over":[["Lateralisierung → [l]",null,"missing data",null,""]],"correct":3},{"ipa":"ʁ","g":"r","name":"stimmhafter uvularer Frikativ","voice":"stimmhaft","place":"uvular","status":"r-Variante","note":"Nicht in K Tab. 3.12 (dort nur [ʀ], 2,5–3 J.). Vorher: 2;6–3;0.","src":"","acq":null,"subs":[["h, ʔ","Glottalisierung"]],"over":[["Glottalisierung → [h], [ʔ]",2.5,"ca. 2;6",null,"F S. 74, Tab. 2.12"]],"correct":null},{"ipa":"ʀ","g":"r","name":"stimmhafter uvularer Vibrant","voice":"stimmhaft","place":"uvular","status":"r-Variante","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["h, ʔ","Glottalisierung"]],"over":[["Glottalisierung → [h], [ʔ]",2.5,"ca. 2;6",null,"F S. 74, Tab. 2.12"]],"correct":3},{"ipa":"r","g":"r","name":"stimmhafter alveolarer Vibrant","voice":"stimmhaft","place":"alveolar","status":"r-Variante","note":"Nicht in K Tab. 3.12 (dort nur [ʀ]). Vorher: ca. 2;6.","src":"","acq":null,"subs":[["l","Lateralisierung"]],"over":[["Lateralisierung → [l]",5,"vermutlich 5;0 (eigene Annahme)",true,"eigene Annahme"]],"correct":null}];
+const syll = [["Tilgung finaler Konsonanten","Tilg. finaler K.",2.5,"Silbenöffnung: Ein (silben)finaler Konsonant wird ausgelassen, sodass die Silbe auf einen Vokal endet. Z. B. /gaːbəl/ → /gaːbə/."],["Tilgung silbenfinaler Konsonanten","Tilg. silbenfinaler K.",2.5,"Silbenöffnung innerhalb des Wortes: Ein silbenfinaler Konsonant wird ausgelassen."],["Assimilation","Assimilation",3,"Harmonisierung: Ein Laut wird ganz oder in einem Merkmal an einen anderen Laut im Wort angeglichen. Z. B. /fuːs/ → /fuːf/."],["Tilgung unbetonter Silben","Tilg. unbetonter Silben",3,"Auslassung (Elision, Tilgung) einer unbetonten Silbe. Z. B. /gəziçt/ → /ziçt/."],["Kontaktassimilation","Kontaktassimilation",4,"Angleichung in direkter Nachbarschaft. Z. B. /tʀ/ → /kʀ/."],["Reduktion von Konsonantenverbindungen (initial)","Reduktion KV initial",4,"Ein Konsonantencluster wird auf den ersten, zweiten oder ggf. dritten Konsonanten reduziert. Z. B. /bluːmə/ → /buːmə/."]];
+const notes = ["1;6 = 1 Jahr 6 Monate.","Erwerbsalter = Spanne der artikulatorischen Aneignung der Konsonanten (K Tab. 3.12) – nicht durchgehend korrekte Verwendung im Wort.","Überwunden mit = Alter, ab dem eine typische Ersetzung nicht mehr als physiologisch gilt (F S. 74: Beginn der Altersspalte nach dem letzten Auftreten).","Ersetzungen sind eine klinisch relevante Auswahl, keine Häufigkeitsrangliste. Für Lehnwortlaute sind die Zuordnungen illustrative Prozessbeispiele.","Kontextbedingte Assimilation und isolierte Ersetzung unterscheiden.","Auslautverhärtung und Dialektvarianten sind keine Störung. Die breite Erwerbsspanne für /s z ts/ betrifft Artikulation; sie erlaubt nicht jedes Ersatzmuster bis fünf Jahre."];
+const sources = ["K = Kannengieser, S. (2019). Sprachentwicklungsstörungen (4. Aufl.), Tab. 3.3–3.5 (S. 50–52); Tab. 3.12 (Erwerbsalter); Tab. 3.14 (S. 69, Prozesse).","F = Fox-Boyer, A. (2023). Kindliche Aussprachestörungen. Phonologischer Erwerb – Differenzialdiagnostik – Therapie. Idstein: Schulz-Kirchner, S. 74, Tab. 2.12 (Physiologische phonologische Prozesse im Deutschen).","POPT = Fox-Boyer, A. (2019). P.O.P.T. (3. Aufl.), S. 13–14 (Verzögerung = >6 Monate über der üblichen Prozessgrenze) – nicht geprüft."];
+const fmt = a => { const m = Math.round(a * 12); return `${Math.floor(m / 12)};${m % 12}`; };
+const MAX = 6;
+const pct = a => (a / MAX * 100) + "%";
+const G = Object.fromEntries(groups.map(g => [g.id, g]));
+const state = { age: 3, sel: null, groups: new Set([...groups.map(g => g.id), "syl"]), proc: "" };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// Theme toggle
+(() => {
+  const root = document.documentElement;
+  let saved = null; try { saved = localStorage.getItem("theme"); } catch (e) {}
+  if (saved) root.dataset.theme = saved;
+  $("#theme").onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+  };
+})();
+
+// Ticks
+(() => {
+  let h = "";
+  for (let m = 0; m <= MAX * 2; m++) {
+    const a = m / 2, major = m % 2 === 0;
+    h += `<span class="tick ${major ? "" : "minor"}" style="left:${pct(a)}">${major ? a : fmt(a)}</span>`;
+  }
+  $("#ticks").innerHTML = h;
+})();
+const rng = c => c.acq[0] === c.acq[1] ? fmt(c.acq[0]) : `${fmt(c.acq[0])}–${fmt(c.acq[1])}`;
+const guessed = c => c.over.some(o => o[3] && o[1] === c.correct && o[1] > c.acq[1]);
+const SYL = { id: "syl", label: "Silbenstruktur & Assimilation", color: "#6b7280" };
+const gridlines = () => { let h = ""; for (let m = 1; m < MAX * 2; m++) h += `<i class="gl ${m % 2 ? "" : "major"}" style="left:${pct(m / 2)}"></i>`; return h; };
+
+function status(c, age) {
+  if (!c.acq) return null;
+  if (age < c.acq[0]) return { k: 0, s: "nicht erwartet", t: "noch nicht erwartet" };
+  if (age < c.acq[1]) return { k: 1, s: "im Erwerb", t: "im Erwerb" };
+  if (age < c.correct) return { k: 2, s: "erworben", t: "erworben, Prozesse z. T. noch physiologisch" };
+  return { k: 3, s: "meist korrekt", t: "meist korrekt" };
+}
+
+// Rows
+const withNorm = consonants.filter(c => c.acq);
+function renderRows() {
+  let h = "";
+  for (const g of groups) {
+    const list = withNorm.filter(c => c.g === g.id).sort((a, b) => a.acq[0] - b.acq[0] || a.correct - b.correct);
+    if (!list.length) continue;
+    h += `<div class="grp" data-g="${g.id}"><h3><i style="background:${g.color}"></i>${g.label}</h3><div></div></div>`;
+    for (const c of list) {
+      const i = consonants.indexOf(c);
+      let t = `<div class="track" style="--c:${g.color}">${gridlines()}`;
+      const pt = c.acq[0] === c.acq[1], gs = guessed(c);
+      t += `<div class="bar acq ${pt ? "pt" : ""}" style="left:${pct(c.acq[0])};width:${pct(c.acq[1] - c.acq[0])}" data-tip="Erwerbsalter: ${rng(c)}"><span class="bl">${pt ? "" : rng(c)}</span></div>`;
+      if (c.correct > c.acq[1]) t += `<div class="bar ext ${gs ? "guess" : ""}" style="left:${pct(c.acq[1])};width:${pct(c.correct - c.acq[1])}" data-tip="${gs ? "Vermutlich korrekt ab ca. " + fmt(c.correct) + " (nicht dokumentiert)" : "Meist korrekt ab ca. " + fmt(c.correct) + " (Prozesse überwunden)"}"></div>`;
+      t += `<span class="endlab" style="left:${pct(c.correct)}">${fmt(c.correct)}${gs ? "?" : ""}</span>`;
+      for (const o of c.over) if (o[1] != null) {
+        const isF = /^F:/.test(o[2]);
+        t += `<i class="dia ${isF ? "f" : ""} ${o[3] ? "g" : ""}" style="left:${pct(o[1])}" data-tip="${esc(o[0])}: ${esc(o[2])}"></i>`;
+      }
+      t += `</div>`;
+      h += `<button class="row" type="button" data-i="${i}" data-g="${g.id}" aria-label="/${c.ipa}/ ${esc(c.name)}">
+        <span class="rlab"><span class="sym ipa">${c.ipa}</span><span class="st" data-st></span></span>${t}</button>`;
+    }
+  }
+  h += `<div class="grp" data-g="syl"><h3><i style="background:${SYL.color}"></i>${SYL.label}</h3><div></div></div>`;
+  syll.forEach((x, k) => {
+    h += `<button class="row srow" type="button" data-s="${k}" data-g="syl" aria-label="${esc(x[0])}">
+      <span class="rlab"><span class="sym" title="${esc(x[0])}">${esc(x[1])}</span></span>
+      <div class="track" style="--c:${SYL.color}">${gridlines()}<i class="sline" style="width:${pct(x[2])}"></i>
+      <i class="dia" style="left:${pct(x[2])}" data-tip="${esc(x[0])}: physiologisch bis ca. ${fmt(x[2])}"></i>
+      <span class="endlab" style="left:${pct(x[2])}">${fmt(x[2])}</span></div></button>`;
+  });
+  $("#rows").innerHTML = h;
+  document.querySelectorAll(".row[data-i]").forEach(r => r.onclick = () => select(+r.dataset.i));
+  document.querySelectorAll(".row[data-s]").forEach(r => r.onclick = () => selectSyl(+r.dataset.s));
+}
+
+function renderNoNorm() {
+  $("#nonorm").innerHTML = consonants.filter(c => !c.acq).map(c =>
+    `<button class="chip ipa" type="button" data-i="${consonants.indexOf(c)}" title="${esc(c.name)}"><i class="sw" style="background:${G[c.g].color}"></i>${c.ipa}</button>`).join("");
+  document.querySelectorAll("#nonorm .chip").forEach(b => b.onclick = () => select(+b.dataset.i));
+}
+
+function renderGroupChips() {
+  $("#groupChips").innerHTML = [...groups, SYL].map(g =>
+    `<button class="chip" type="button" data-g="${g.id}" aria-pressed="true"><i class="sw" style="background:${g.color}"></i>${g.label}</button>`).join("");
+  document.querySelectorAll("#groupChips .chip").forEach(b => b.onclick = () => {
+    const id = b.dataset.g, allOn = state.groups.size === groups.length + 1;
+    if (allOn) { state.groups = new Set([id]); }
+    else if (state.groups.has(id)) { state.groups.delete(id); if (!state.groups.size) state.groups = new Set([...groups.map(g => g.id), "syl"]); }
+    else state.groups.add(id);
+    applyFilters();
+  });
+}
+
+function renderProcSelect() {
+  const s = $("#proc");
+  const names = [...Object.keys(processes), ...syll.map(x => x[0]).filter(n => !processes[n])];
+  for (const p of names) s.insertAdjacentHTML("beforeend", `<option>${esc(p)}</option>`);
+  s.onchange = () => { state.proc = s.value; applyFilters(); };
+}
+
+function applyFilters() {
+  document.querySelectorAll("#groupChips .chip").forEach(b => b.setAttribute("aria-pressed", state.groups.has(b.dataset.g)));
+  document.querySelectorAll(".grp").forEach(e => e.style.display = state.groups.has(e.dataset.g) ? "" : "none");
+  document.querySelectorAll(".row[data-s]").forEach(r => {
+    r.style.display = state.groups.has("syl") ? "" : "none";
+    r.classList.toggle("dim", !!state.proc && syll[+r.dataset.s][0] !== state.proc);
+  });
+  document.querySelectorAll(".row[data-i]").forEach(r => {
+    const c = consonants[+r.dataset.i];
+    r.style.display = state.groups.has(c.g) ? "" : "none";
+    r.classList.toggle("dim", !!state.proc && !c.subs.some(s => s[1] === state.proc));
+  });
+  document.querySelectorAll("#nonorm .chip").forEach(b => {
+    const c = consonants[+b.dataset.i];
+    b.style.display = state.groups.has(c.g) ? "" : "none";
+    b.style.opacity = state.proc && !c.subs.some(s => s[1] === state.proc) ? .3 : 1;
+  });
+  $("#procDef").textContent = state.proc ? (processes[state.proc] || (syll.find(x => x[0] === state.proc) || [])[3] || "") : "";
+}
+
+function applyAge() {
+  const a = state.age;
+  $("#ageRead").textContent = fmt(a);
+  $("#ageline").style.left = pct(a);
+  document.querySelectorAll(".row[data-i]").forEach(r => {
+    const s = status(consonants[+r.dataset.i], a), el = r.querySelector("[data-st]");
+    el.className = "st s" + s.k; el.textContent = s.s; el.title = s.t;
+  });
+  if (state.sel != null) renderDetail();
+  else if (state.syl != null) renderSyl();
+}
+
+function selectSyl(k) {
+  state.sel = null; state.syl = k;
+  document.querySelectorAll(".row").forEach(r => r.classList.toggle("sel", r.dataset.s === String(k)));
+  renderSyl();
+  if (matchMedia("(max-width:980px)").matches) $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function renderSyl() {
+  const x = syll[state.syl], a = state.age, ok = a < x[2];
+  $("#detail").innerHTML = `<div class="dh" style="--c:${SYL.color}"><div class="big" style="font-size:30px">σ</div><div><h2>${esc(x[0])}</h2><div class="tag">${SYL.label}</div></div></div>
+    <div class="kv"><div style="grid-column:1/3"><small>Physiologisch bis</small><b>ca. ${fmt(x[2])}</b></div></div>
+    <div class="note">Bei <b>${fmt(a)}</b>: <span class="badge ${ok ? "phys" : "chk"}">${ok ? "noch physiologisch" : "sollte überwunden sein"}</span></div>
+    <div class="sec"><h4>Was passiert?</h4><ul><li>${esc(x[3])}</li></ul></div>`;
+}
+
+function select(i) {
+  state.sel = i; state.syl = null;
+  document.querySelectorAll(".row").forEach(r => r.classList.toggle("sel", r.dataset.i === String(i)));
+  renderDetail();
+  if (matchMedia("(max-width:980px)").matches) $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function features(name) {
+  const f = [];
+  if (/stimmlos/.test(name)) f.push("stimmlos"); else if (/stimmhaft/.test(name)) f.push("stimmhaft");
+  const places = ["bilabial", "labiodental", "labial", "dental", "postalveolar", "alveolar", "palatal", "velar", "uvular", "glottal"];
+  for (const p of places) if (name.includes(p)) { f.push(p); break; }
+  return f;
+}
+
+function renderDetail() {
+  const c = consonants[state.sel], g = G[c.g], a = state.age;
+  const st = status(c, a);
+  let h = `<div class="dh" style="--c:${g.color}"><div class="big ipa">${c.ipa}</div><div><h2>${esc(c.name)}</h2><div class="tag">/${c.ipa}/ · ${g.label}</div></div></div>`;
+  h += `<div class="feat">${[c.voice, c.place].filter(Boolean).map(f => `<span>${esc(f)}</span>`).join("")}<span>${g.one}</span>${c.status && c.status !== "Phonem" ? `<span>${esc(c.status)}</span>` : ""}</div>`;
+  if (c.acq) {
+    h += `<div class="kv"><div><small>Erwerbsalter${c.src ? " · " + esc(c.src) : ""}</small><b>${rng(c)}</b></div><div><small>${guessed(c) ? "Vermutlich korrekt ab" : "Meist korrekt ab"}</small><b>ca. ${fmt(c.correct)}${guessed(c) ? "?" : ""}</b></div></div>`;
+    h += `<div class="note">Bei <b>${fmt(a)}</b>: <b class="st s${st.k}">${st.t}</b></div>`;
+  } else {
+    h += `<div class="note">Keine Altersnorm in Kannengieser / Fox-Boyer.${c.note ? " " + esc(c.note) : ""}</div>`;
+  }
+  // Substitutions
+  h += `<div class="sec"><h4>Häufige Ersetzungen</h4><ul>`;
+  if (c.subs.length) c.subs.forEach((s, k) => {
+    h += `<li><div class="sub"><span class="to ipa">→ [${s[0]}]</span><button class="plink" type="button" data-k="${k}">${esc(s[2] || s[1])}</button></div><div class="pdef" id="pd${k}">${esc(processes[s[1]])}</div></li>`;
+  });
+  else h += `<li style="color:var(--ink-3)">${esc(c.subsText || "keine Angaben")}</li>`;
+  h += `</ul></div>`;
+  // Overcome
+  if (c.over.length) {
+    h += `<div class="sec"><h4>Typische Überwindung</h4><ul>`;
+    for (const o of c.over) {
+      let b = "";
+      if (o[3]) b = `<span class="badge" style="background:var(--surface-2);color:var(--ink-3)">nicht dokumentiert</span>`;
+      else if (o[1] != null && c.acq) b = a < o[1] ? `<span class="badge phys">bei ${fmt(a)} noch physiologisch</span>` : `<span class="badge chk">sollte bei ${fmt(a)} überwunden sein</span>`;
+      h += `<li><div class="ov"><span>${esc(o[0])}</span><span class="a">${esc(o[2])}</span></div>${b}${o[4] ? `<div class="src">Quelle: ${esc(o[4])}</div>` : ""}</li>`;
+    }
+    h += `</ul></div>`;
+  }
+  if (c.acq && c.note) h += `<div class="note">${esc(c.note)}</div>`;
+  const d = $("#detail");
+  d.innerHTML = h;
+  d.querySelectorAll(".plink").forEach(b => b.onclick = () => d.querySelector("#pd" + b.dataset.k).classList.toggle("open"));
+}
+
+// Tooltip
+const tip = $("#tip");
+document.addEventListener("pointermove", e => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.classList.remove("on"); return; }
+  tip.textContent = t.dataset.tip;
+  tip.classList.add("on");
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + "px"; tip.style.top = (e.clientY + 16) + "px";
+});
+
+$("#notes").innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join("");
+$("#sources").innerHTML = sources.map(n => `<li>${esc(n)}</li>`).join("");
+$("#age").oninput = e => { state.age = +e.target.value / 12; applyAge(); };
+
+renderRows(); renderNoNorm(); renderGroupChips(); renderProcSelect(); applyFilters(); applyAge();
+</script>
+</body>
+</html>

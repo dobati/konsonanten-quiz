@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}</style>
+</head>
+<body>
+<title>Konsonanten-Quiz</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Noto+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: one question per screen, thumb-reachable action bar at the bottom; IPA set large as the "specimen" of each question */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface-2:#e9edf3; --ink:#17202b; --ink-2:#4b5563; --ink-3:#7c8695;
+  --line:#d9dfe7; --accent:#2f5bd3; --accent-ink:#ffffff; --ok:#1e7f52; --ok-bg:#e3f4ea; --bad:#b93a24; --bad-bg:#fbe7e2;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"Noto Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --ipa:"Noto Sans","Charis SIL","Doulos SIL","Lucida Grande",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1318; --surface:#171d25; --surface-2:#212934; --ink:#e7ebf0; --ink-2:#b3bcc8; --ink-3:#8590a0;
+    --line:#2b3440; --accent:#7ea0ff; --accent-ink:#0f1318; --ok:#5fd39a; --ok-bg:#143326; --bad:#ff8a73; --bad-bg:#3a1c16; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1318; --surface:#171d25; --surface-2:#212934; --ink:#e7ebf0; --ink-2:#b3bcc8; --ink-3:#8590a0;
+  --line:#2b3440; --accent:#7ea0ff; --accent-ink:#0f1318; --ok:#5fd39a; --ok-bg:#143326; --bad:#ff8a73; --bad-bg:#3a1c16; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding-block:20px 120px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 22px/1.1 var(--display);letter-spacing:-.01em}
+.brand small{display:block;font:500 12px/1.3 var(--body);color:var(--ink-3);letter-spacing:.02em;margin-top:3px}
+.count{font:600 13px/1 var(--body);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 18px;display:flex;flex-direction:column;gap:16px}
+.kind{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font:600 11.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.mode{font:600 12px/1 var(--body);padding:5px 9px;border-radius:99px;background:var(--surface-2);color:var(--ink-2)}
+.mode.multi{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.q{font:600 20px/1.35 var(--display);text-wrap:balance;margin:0}
+.q .ipa{font-family:var(--ipa);font-weight:600}
+.spec{font:400 64px/1 var(--ipa);text-align:center;padding:6px 0 2px;color:var(--ink)}
+.quote{font:400 15.5px/1.5 var(--body);color:var(--ink-2);background:var(--surface-2);border-radius:12px;padding:12px 14px;margin:0}
+.opts{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;border:0}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:500 16px/1.35 var(--body);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .12s,background .12s}
+.opt:hover{border-color:var(--ink-3)}
+.opt:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.opt .box{flex:none;width:22px;height:22px;border:2px solid var(--ink-3);border-radius:50%;display:grid;place-items:center}
+.opts.multi .opt .box{border-radius:6px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.opt[aria-pressed="true"] .box{border-color:var(--accent);background:var(--accent)}
+.opt[aria-pressed="true"] .box::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-ink)}
+.opts.multi .opt[aria-pressed="true"] .box::after{width:10px;height:6px;border-radius:0;background:none;border:solid var(--accent-ink);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.opt .lab{flex:1;min-width:0}
+.opt .lab.ipa{font:500 26px/1.1 var(--ipa)}
+.opt .res{flex:none;font:700 12px/1 var(--body);letter-spacing:.04em;text-transform:uppercase}
+.opt.good{border-color:var(--ok);background:var(--ok-bg)}
+.opt.good .res{color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .res{color:var(--bad)}
+.opt.missed{border-style:dashed;border-color:var(--ok)}
+.opt.missed .res{color:var(--ok)}
+.opt:disabled{cursor:default}
+.fb{border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.fb.ok{background:var(--ok-bg)} .fb.bad{background:var(--bad-bg)}
+.fb strong{font:700 15px/1.3 var(--body)}
+.fb.ok strong{color:var(--ok)} .fb.bad strong{color:var(--bad)}
+.fb p{margin:0;font-size:14.5px;color:var(--ink)}
+.fb .src{font-size:12.5px;color:var(--ink-2)}
+.actions{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.actions .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;min-height:52px;border:0;border-radius:14px;font:700 16px/1 var(--body);cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{flex:0 0 auto;padding:0 18px;background:var(--surface-2);color:var(--ink)}
+.btn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.score{font:800 64px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.score span{font-size:28px;color:var(--ink-3);font-weight:600}
+.sub{color:var(--ink-2);margin:0}
+.review{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.review li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:14.5px}
+.review li b{font:700 14px/1.5 var(--body)}
+.review .y{color:var(--ok)} .review .n{color:var(--bad)}
+.review .ans{display:block;color:var(--ink-2);font-size:13px;margin-top:2px}
+.foot{font-size:12.5px;color:var(--ink-3);text-align:center}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <header>
+    <div class="brand">Konsonanten-Quiz<small>Erwerb &amp; phonologische Prozesse · 0–6 Jahre</small></div>
+    <div class="count" id="count"></div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="prog" style="width:0"></i></div>
+  <main id="main"></main>
+  <p class="foot">Quellen: Kannengieser (2019) Tab. 3.4, 3.12, 3.14 · Fox-Boyer (2023) S. 74, Tab. 2.12. Jedes Öffnen mischt neue Fragen.</p>
+</div>
+<div class="actions"><div class="in" id="actions"></div></div>
+
+<script>
+const groups = [{"id":"plos","label":"Plosive","one":"Plosiv","color":"#3b6fd8"},{"id":"nas","label":"Nasale","one":"Nasal","color":"#1a9e8f"},{"id":"fri","label":"Frikative","one":"Frikativ","color":"#e07b39"},{"id":"aff","label":"Affrikaten","one":"Affrikate","color":"#8a5cd1"},{"id":"app","label":"Approximanten","one":"Approximant","color":"#c8457a"},{"id":"r","label":"r-Laute","one":"r-Laut","color":"#6f8f1f"}];
+const processes = {"Lenisierung":"Stimmgebung: Die stimmhafte Variante des Konsonanten wird verwendet. Z. B. /t/ → /d/.","Vorverlagerung / Alveolarisierung":"Ein Laut wird durch einen weiter vorne gebildeten, sonst merkmalsgleichen Laut ersetzt; „Alveolarisierung“ nennt den Ersatzort. Z. B. /ʃ/ → /s/.","Rückverlagerung":"Ein Laut wird durch einen weiter hinten gebildeten, sonst merkmalsgleichen Laut ersetzt. Z. B. /b/ → /d/.","Alveolarisierung":"Genauere Bezeichnung einer Vor- oder Rückverlagerung: Der Ersatzlaut wird alveolar gebildet. Z. B. /ʃ/ → /s/.","Labialisierung":"Genauere Bezeichnung einer Verlagerung: Der Ersatzlaut wird labial gebildet. Z. B. /s/ → /f/.","Plosivierung":"Ein – zumeist frikativer – Laut wird durch einen sonst merkmalsgleichen Plosiv ersetzt. Z. B. /f/ → /p/.","Deaffrizierung":"Eine Affrikate wird auf ihren frikativen Lautanteil reduziert. Z. B. /ts/ → /s/.","Denasalierung":"Ein nasaler Konsonant wird durch einen oralen ersetzt. Z. B. /m/ → /v/.","Glottalisierung":"Öffnung: Ein Konsonant – oft /ʀ/ – wird durch einen glottalen Laut (/h/ oder /ʔ/) ersetzt. Z. B. /ʀ/ → /h/.","Lateralisierung":"Ein Laut – meist ein Liquid bzw. Approximant – wird durch ein /l/ ersetzt. Z. B. /j/ → /l/.","Liquidenersetzung":"Ersetzung von Liquiden, z. B. /j/ durch /l/ oder umgekehrt. Z. B. /l/ → /j/.","Assimilation":"Harmonisierung: Ein Laut wird ganz oder in einem Merkmal an einen anderen Laut im Wort angeglichen. Z. B. /fuːs/ → /fuːf/.","Kontaktassimilation":"Angleichung in direkter Nachbarschaft. Z. B. /tʀ/ → /kʀ/.","Reduktion von Konsonantenverbindungen (initial)":"Ein Konsonantencluster wird auf den ersten, zweiten oder ggf. dritten Konsonanten reduziert. Z. B. /bluːmə/ → /buːmə/.","Tilgung finaler Konsonanten":"Silbenöffnung: Ein (silben)finaler Konsonant wird ausgelassen, sodass die Silbe auf einen Vokal endet. Z. B. /gaːbəl/ → /gaːbə/.","Tilgung silbenfinaler Konsonanten":"Silbenöffnung innerhalb des Wortes: Ein silbenfinaler Konsonant wird ausgelassen.","Tilgung unbetonter Silben":"Auslassung (Elision, Tilgung) einer unbetonten Silbe. Z. B. /gəziçt/ → /ziçt/."};
+const consonants = [{"ipa":"p","g":"plos","name":"stimmloser bilabialer Plosiv","voice":"stimmlos","place":"bilabial","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["b","Lenisierung"]],"over":[["Lenisierung → [b]",2.5,"ca. 2;6",null,""]],"correct":2.5},{"ipa":"b","g":"plos","name":"stimmhafter bilabialer Plosiv","voice":"stimmhaft","place":"bilabial","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[],"over":[],"subsText":"missing data","correct":2},{"ipa":"t","g":"plos","name":"stimmloser alveolarer Plosiv","voice":"stimmlos","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["d","Lenisierung"],["k","Rückverlagerung"],["p","Labialisierung"]],"over":[["Lenisierung → [d]",2.5,"ca. 2;6",null,""],["Rückverlagerung → [k]",null,"keine physiologische Frist",null,""],["Labialisierung → [p]",null,"keine physiologische Frist",null,""]],"correct":2.5},{"ipa":"d","g":"plos","name":"stimmhafter alveolarer Plosiv","voice":"stimmhaft","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["g","Rückverlagerung"],["b","Labialisierung"]],"over":[["Rückverlagerung → [g]",null,"keine physiologische Frist",null,""],["Labialisierung → [b]",null,"keine physiologische Frist",null,""]],"correct":2},{"ipa":"k","g":"plos","name":"stimmloser velarer Plosiv","voice":"stimmlos","place":"velar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["t","Vorverlagerung / Alveolarisierung"]],"over":[["Vorverlagerung / Alveolarisierung → [t]",3.5,"ca. 3;6",null,"F S. 74, Tab. 2.12"]],"correct":3.5},{"ipa":"g","g":"plos","name":"stimmhafter velarer Plosiv","voice":"stimmhaft","place":"velar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["d","Vorverlagerung / Alveolarisierung"]],"over":[["Vorverlagerung / Alveolarisierung → [d]",3.5,"ca. 3;6",null,"F S. 74, Tab. 2.12"]],"correct":3.5},{"ipa":"m","g":"nas","name":"bilabialer Nasal","voice":"stimmhaft","place":"bilabial","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["b","Denasalierung"],["n","Alveolarisierung"]],"over":[["Denasalierung → [b]",null,"keine physiologische Frist",null,""],["Alveolarisierung → [n]",null,"missing data",null,""],["Assimilation",3,"ca. 3;0, nur sporadisch",null,"F S. 74, Tab. 2.12"]],"correct":3},{"ipa":"n","g":"nas","name":"alveolarer Nasal","voice":"stimmhaft","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["d","Denasalierung"],["m","Labialisierung"],["ŋ","Rückverlagerung"]],"over":[["Denasalierung → [d]",null,"keine physiologische Frist",null,""],["Labialisierung → [m]",null,"keine physiologische Frist",null,""],["Rückverlagerung → [ŋ]",null,"keine physiologische Frist",null,""],["Assimilation",3,"ca. 3;0, nur sporadisch",null,"F S. 74, Tab. 2.12"]],"correct":3},{"ipa":"ŋ","g":"nas","name":"velarer Nasal","voice":"stimmhaft","place":"velar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["n","Vorverlagerung / Alveolarisierung"]],"over":[["Vorverlagerung / Alveolarisierung → [n]",3.5,"K: ca. 3;6",null,"K"],["Vorverlagerung / Alveolarisierung → [n]",2.5,"F: ca. 2;6",null,"F S. 74, Tab. 2.12"]],"correct":3.5},{"ipa":"h","g":"fri","name":"stimmloser glottaler Frikativ","voice":"stimmlos","place":"glottal","status":"Phonem","note":"Keine separate Prozessnorm.","src":"K Tab. 3.12","acq":[1.5,2],"subs":[],"over":[],"subsText":"missing data","correct":2},{"ipa":"f","g":"fri","name":"stimmloser labiodentaler Frikativ","voice":"stimmlos","place":"labiodental","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2,2.5],"subs":[["p","Plosivierung"],["v","Lenisierung"]],"over":[["Plosivierung → [p]",2.5,"ca. 2;6, nur vereinzelt",null,""],["Lenisierung → [v]",2.5,"ca. 2;6",null,""]],"correct":2.5},{"ipa":"v","g":"fri","name":"stimmhafter labiodentaler Frikativ","voice":"stimmhaft","place":"labiodental","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2,2.5],"subs":[["b","Plosivierung"]],"over":[["Plosivierung → [b]",2.5,"ca. 2;6, nur vereinzelt",null,""]],"correct":2.5},{"ipa":"ç","g":"fri","name":"stimmloser palataler Frikativ","voice":"stimmlos","place":"palatal","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["s","Vorverlagerung / Alveolarisierung"],["t","Plosivierung"]],"over":[["Vorverlagerung / Alveolarisierung → [s]",4,"ca. 4;0",null,"F S. 74, Tab. 2.12"],["Plosivierung → [t]",2.5,"ca. 2;6, nur vereinzelt",null,""]],"correct":4},{"ipa":"x","g":"fri","name":"stimmloser velarer Frikativ","voice":"stimmlos","place":"velar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["k","Plosivierung"]],"over":[["Plosivierung → [k]",2.5,"ca. 2;6, nur vereinzelt",null,""]],"correct":3},{"ipa":"s","g":"fri","name":"stimmloser alveolarer Frikativ","voice":"stimmlos","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[3.5,5],"subs":[["t","Plosivierung"],["ç","Rückverlagerung"]],"over":[["Plosivierung → [t]",2.5,"ca. 2;6, nur vereinzelt",null,""],["Rückverlagerung → [ç]",3,"ca. 3;0",null,"K"]],"correct":5},{"ipa":"z","g":"fri","name":"stimmhafter alveolarer Frikativ","voice":"stimmhaft","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[3.5,5],"subs":[["d","Plosivierung"]],"over":[["Plosivierung → [d]",2.5,"ca. 2;6, nur vereinzelt",null,""]],"correct":5},{"ipa":"ʃ","g":"fri","name":"stimmloser postalveolarer Frikativ","voice":"stimmlos","place":"postalveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[3.5,5],"subs":[["s","Vorverlagerung / Alveolarisierung"],["ç","Rückverlagerung"],["t","Plosivierung"]],"over":[["Vorverlagerung / Alveolarisierung → [s]",5,"ca. 5;0",null,"F S. 74, Tab. 2.12"],["Rückverlagerung → [ç]",3,"ca. 3;0",null,"F S. 74, Tab. 2.12"],["Plosivierung → [t]",2.5,"ca. 2;6, nur vereinzelt",null,""]],"correct":5},{"ipa":"ʒ","g":"fri","name":"stimmhafter postalveolarer Frikativ","voice":"stimmhaft","place":"postalveolar","status":"Lehnwortlaut","note":"Keine Altersnorm in K/F.","src":"","acq":null,"subs":[["z","Vorverlagerung / Alveolarisierung"],["d","Plosivierung"]],"over":[["Vorverlagerung / Alveolarisierung → [z]",null,"missing data",null,""],["Plosivierung → [d]",null,"missing data",null,""]],"correct":null},{"ipa":"χ","g":"fri","name":"stimmloser uvularer Frikativ","voice":"stimmlos","place":"uvular","status":"Allophon","note":"Ersetzungen: missing data.","src":"","acq":null,"subs":[],"over":[],"subsText":"missing data","correct":null},{"ipa":"ɦ","g":"fri","name":"stimmhafter glottaler Frikativ","voice":"stimmhaft","place":"glottal","status":"Allophon","note":"Ersetzungen: missing data.","src":"","acq":null,"subs":[],"over":[],"subsText":"missing data","correct":null},{"ipa":"ʝ","g":"fri","name":"stimmhafter palataler Frikativ","voice":"stimmhaft","place":"palatal","status":"Allophon","note":"K Tab. 3.3: [ʝ] wie in „Jacke“. Erwerbsalter steht bei /j/ (K Tab. 3.12).","src":"","acq":null,"subs":[],"over":[],"subsText":"missing data","correct":null},{"ipa":"ð","g":"fri","name":"stimmhafter dentaler Frikativ","voice":"stimmhaft","place":"dental","status":"nicht im Deutschen","note":"Nicht relevant.","src":"","acq":null,"subs":[],"over":[],"subsText":"missing data","correct":null},{"ipa":"θ","g":"fri","name":"stimmloser dentaler Frikativ","voice":"stimmlos","place":"dental","status":"nicht im Deutschen","note":"Nicht relevant.","src":"","acq":null,"subs":[],"over":[],"subsText":"missing data","correct":null},{"ipa":"p͡f","g":"aff","name":"stimmlose labiodentale Affrikate","voice":"stimmlos","place":"labiodental","status":"Phonem","note":"Labiodental: K Tab. 3.5 notiert [pf̪]. Alte Tabelle: „bilabiale“.","src":"K Tab. 3.12","acq":[2,2.5],"subs":[["f / p","Deaffrizierung"]],"over":[["Deaffrizierung → [f], [p]",2.5,"ca. 2;6",null,"F S. 74, Tab. 2.12"]],"correct":2.5},{"ipa":"t͡s","g":"aff","name":"stimmlose alveolare Affrikate","voice":"stimmlos","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[3.5,5],"subs":[["s / t","Deaffrizierung"]],"over":[["Deaffrizierung → [s], [t]",2.5,"ca. 2;6",null,"F S. 74, Tab. 2.12"]],"correct":5},{"ipa":"t͡ʃ","g":"aff","name":"stimmlose postalveolare Affrikate","voice":"stimmlos","place":"postalveolar","status":"Lehnwortlaut","note":"Im Deutschen oft nicht als eigenes Phonem gewertet.","src":"","acq":null,"subs":[["ʃ / t","Deaffrizierung"],["t͡s","Vorverlagerung / Alveolarisierung"]],"over":[["Deaffrizierung → [ʃ], [t]",null,"missing data",null,""],["Vorverlagerung / Alveolarisierung → [t͡s]",null,"missing data",null,""]],"correct":null},{"ipa":"d͡ʒ","g":"aff","name":"stimmhafte postalveolare Affrikate","voice":"stimmhaft","place":"postalveolar","status":"Lehnwortlaut","note":"","src":"","acq":null,"subs":[["ʒ / d","Deaffrizierung"]],"over":[["Deaffrizierung → [ʒ], [d]",null,"missing data",null,""]],"correct":null},{"ipa":"l","g":"app","name":"stimmhafter alveolarer Lateral (lateraler Approximant)","voice":"stimmhaft","place":"alveolar","status":"Phonem","note":"","src":"K Tab. 3.12","acq":[1.5,2],"subs":[["j","Liquidenersetzung"]],"over":[["Liquidenersetzung → [j]",2,"ca. 2;0",null,""]],"correct":2},{"ipa":"j","g":"app","name":"stimmhafter palataler Approximant","voice":"stimmhaft","place":"palatal","status":"Phonem","note":"K Tab. 3.12 notiert [ʝ] (Jacke, vgl. Tab. 3.3); hier unter /j/ geführt.","src":"K Tab. 3.12 (als [ʝ])","acq":[2.5,3],"subs":[["l","Lateralisierung"]],"over":[["Lateralisierung → [l]",null,"missing data",null,""]],"correct":3},{"ipa":"ʁ","g":"r","name":"stimmhafter uvularer Frikativ","voice":"stimmhaft","place":"uvular","status":"r-Variante","note":"Nicht in K Tab. 3.12 (dort nur [ʀ], 2,5–3 J.). Vorher: 2;6–3;0.","src":"","acq":null,"subs":[["h, ʔ","Glottalisierung"]],"over":[["Glottalisierung → [h], [ʔ]",2.5,"ca. 2;6",null,"F S. 74, Tab. 2.12"]],"correct":null},{"ipa":"ʀ","g":"r","name":"stimmhafter uvularer Vibrant","voice":"stimmhaft","place":"uvular","status":"r-Variante","note":"","src":"K Tab. 3.12","acq":[2.5,3],"subs":[["h, ʔ","Glottalisierung"]],"over":[["Glottalisierung → [h], [ʔ]",2.5,"ca. 2;6",null,"F S. 74, Tab. 2.12"]],"correct":3},{"ipa":"r","g":"r","name":"stimmhafter alveolarer Vibrant","voice":"stimmhaft","place":"alveolar","status":"r-Variante","note":"Nicht in K Tab. 3.12 (dort nur [ʀ]). Vorher: ca. 2;6.","src":"","acq":null,"subs":[["l","Lateralisierung"]],"over":[["Lateralisierung → [l]",5,"vermutlich 5;0 (eigene Annahme)",true,"eigene Annahme"]],"correct":null}];
+const syll = [["Tilgung finaler Konsonanten","Tilg. finaler K.",2.5,"Silbenöffnung: Ein (silben)finaler Konsonant wird ausgelassen, sodass die Silbe auf einen Vokal endet. Z. B. /gaːbəl/ → /gaːbə/."],["Tilgung silbenfinaler Konsonanten","Tilg. silbenfinaler K.",2.5,"Silbenöffnung innerhalb des Wortes: Ein silbenfinaler Konsonant wird ausgelassen."],["Assimilation","Assimilation",3,"Harmonisierung: Ein Laut wird ganz oder in einem Merkmal an einen anderen Laut im Wort angeglichen. Z. B. /fuːs/ → /fuːf/."],["Tilgung unbetonter Silben","Tilg. unbetonter Silben",3,"Auslassung (Elision, Tilgung) einer unbetonten Silbe. Z. B. /gəziçt/ → /ziçt/."],["Kontaktassimilation","Kontaktassimilation",4,"Angleichung in direkter Nachbarschaft. Z. B. /tʀ/ → /kʀ/."],["Reduktion von Konsonantenverbindungen (initial)","Reduktion KV initial",4,"Ein Konsonantencluster wird auf den ersten, zweiten oder ggf. dritten Konsonanten reduziert. Z. B. /bluːmə/ → /buːmə/."]];
+const notes = ["1;6 = 1 Jahr 6 Monate.","Erwerbsalter = Spanne der artikulatorischen Aneignung der Konsonanten (K Tab. 3.12) – nicht durchgehend korrekte Verwendung im Wort.","Überwunden mit = Alter, ab dem eine typische Ersetzung nicht mehr als physiologisch gilt (F S. 74: Beginn der Altersspalte nach dem letzten Auftreten).","Ersetzungen sind eine klinisch relevante Auswahl, keine Häufigkeitsrangliste. Für Lehnwortlaute sind die Zuordnungen illustrative Prozessbeispiele.","Kontextbedingte Assimilation und isolierte Ersetzung unterscheiden.","Auslautverhärtung und Dialektvarianten sind keine Störung. Die breite Erwerbsspanne für /s z ts/ betrifft Artikulation; sie erlaubt nicht jedes Ersatzmuster bis fünf Jahre."];
+const sources = ["K = Kannengieser, S. (2019). Sprachentwicklungsstörungen (4. Aufl.), Tab. 3.3–3.5 (S. 50–52); Tab. 3.12 (Erwerbsalter); Tab. 3.14 (S. 69, Prozesse).","F = Fox-Boyer, A. (2023). Kindliche Aussprachestörungen. Phonologischer Erwerb – Differenzialdiagnostik – Therapie. Idstein: Schulz-Kirchner, S. 74, Tab. 2.12 (Physiologische phonologische Prozesse im Deutschen).","POPT = Fox-Boyer, A. (2019). P.O.P.T. (3. Aufl.), S. 13–14 (Verzögerung = >6 Monate über der üblichen Prozessgrenze) – nicht geprüft."];
+const fmt = a => { const m = Math.round(a * 12); return `${Math.floor(m / 12)};${m % 12}`; };
+const N_Q = 10;
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const one = a => a[rnd(a.length)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ipa = s => `<span class="ipa">${esc(s)}</span>`;
+const rng = c => c.acq[0] === c.acq[1] ? fmt(c.acq[0]) : `${fmt(c.acq[0])}–${fmt(c.acq[1])}`;
+const targets = s => s.split(/\s*[\/,]\s*|\s+oder\s+/).filter(Boolean).map(t => `[${t}]`).join(" oder ");
+const G = Object.fromEntries(groups.map(g => [g.id, g]));
+
+// ---------- pools (only values backed by a source page) ----------
+const SYLL_NAMES = new Set(syll.map(s => s[0]));
+const ERS_NAMES = Object.keys(processes).filter(p => !SYLL_NAMES.has(p));
+const ACQ = consonants.filter(c => c.acq && /^K/.test(c.src || "") && c.acq[0] !== c.acq[1]);
+const PHON = consonants.filter(c => ["Phonem", "r-Variante"].includes(c.status));
+const DATED = [];
+for (const c of consonants) for (const o of c.over) {
+  if (o[1] == null || o[3] || !/^F /.test(o[4] || "") || !o[0].includes("→")) continue;
+  const proc = o[0].split(" → ")[0];
+  DATED.push({ label: `${ipa("/" + c.ipa + "/")} → ${ipa(o[0].split(" → ")[1])}`, proc, age: o[1], src: "Fox-Boyer (2023), " + o[4].replace(/^F /, ""), plain: `/${c.ipa}/ → ${o[0].split(" → ")[1]}` });
+}
+for (const s of syll) DATED.push({ label: esc(s[0]), proc: s[0], age: s[2], src: "Fox-Boyer (2023), S. 74, Tab. 2.12", plain: s[0] });
+const CONFLICT = [
+  ["Vorverlagerung / Alveolarisierung", "Alveolarisierung", "Rückverlagerung", "Labialisierung"],
+  ["Lateralisierung", "Liquidenersetzung"],
+  ["Assimilation", "Kontaktassimilation"],
+  ["Tilgung finaler Konsonanten", "Tilgung silbenfinaler Konsonanten"],
+];
+const blocked = name => new Set(CONFLICT.find(g => g.includes(name)) || [name]);
+const distractNames = (name, pool, n) => pick(pool.filter(p => !blocked(name).has(p) && p !== name), n);
+const AGES = ["2;0", "2;6", "3;0", "3;6", "4;0", "4;6", "5;0"];
+const PLACES = ["bilabial", "labiodental", "alveolar", "postalveolar", "palatal", "velar", "uvular", "glottal"];
+
+const single = (o) => ({ multi: false, ...o });
+const multi = (o) => ({ multi: true, ...o });
+
+// ---------- question generators ----------
+const GEN = {
+  erwerb() {
+    const c = one(ACQ), ranges = [...new Set(ACQ.map(rng))];
+    const opts = shuffle([rng(c), ...pick(ranges.filter(r => r !== rng(c)), 3)]);
+    return single({ tag: "Erwerbsalter", key: "e" + c.ipa,
+      prompt: `In welchem Alter wird ${ipa("[" + c.ipa + "]")} artikulatorisch erworben?`, spec: c.ipa,
+      options: opts.map(r => ({ html: "ca. " + r, correct: r === rng(c) })),
+      explain: `${ipa("[" + c.ipa + "]")} (${esc(c.name)}) wird mit ca. ${rng(c)} Jahren erworben.`, src: "Kannengieser (2019), Tab. 3.12" });
+  },
+  erwerbMulti() {
+    const byR = {}; ACQ.forEach(c => (byR[rng(c)] ||= []).push(c));
+    const R = one(Object.keys(byR).filter(r => byR[r].length >= 2));
+    const right = pick(byR[R], Math.min(3, byR[R].length)), wrong = pick(ACQ.filter(c => rng(c) !== R), 6 - right.length);
+    return multi({ tag: "Erwerbsalter", key: "em" + R,
+      prompt: `Welche dieser Konsonanten werden mit ca. ${R} Jahren artikulatorisch erworben?`,
+      options: shuffle([...right.map(c => ({ html: c.ipa, ipa: true, correct: true })), ...wrong.map(c => ({ html: c.ipa, ipa: true, correct: false, note: rng(c) }))]),
+      explain: `Mit ca. ${R}: ${byR[R].map(c => ipa("[" + c.ipa + "]")).join(", ")}.`, src: "Kannengieser (2019), Tab. 3.12" });
+  },
+  ueberwunden() {
+    const d = one(DATED), a = fmt(d.age);
+    const opts = shuffle([a, ...pick(AGES.filter(x => x !== a), 3)]);
+    const what = SYLL_NAMES.has(d.proc) ? `der Prozess „${esc(d.proc)}“` : `die Ersetzung ${d.label} (${esc(d.proc)})`;
+    return single({ tag: "Überwindung", key: "u" + d.plain,
+      prompt: `Ab welchem Alter sollte ${what} überwunden sein?`,
+      options: opts.map(x => ({ html: "ab ca. " + x, correct: x === a })),
+      explain: `${SYLL_NAMES.has(d.proc) ? esc(d.proc) : d.label} gilt bis ca. ${fmt(d.age - 1 / 12)} als physiologisch, ab ca. ${a} nicht mehr.`, src: d.src });
+  },
+  prozessName() {
+    const pool = [];
+    consonants.forEach(c => c.subs.forEach(s => { if (ERS_NAMES.includes(s[1])) pool.push([c, s]); }));
+    const [c, s] = one(pool);
+    const opts = shuffle([s[1], ...distractNames(s[1], ERS_NAMES, 3)]);
+    return single({ tag: "Prozess benennen", key: "p" + c.ipa + s[0],
+      prompt: `Ein Kind ersetzt ${ipa("/" + c.ipa + "/")} durch ${ipa(targets(s[0]))}. Wie heisst dieser Prozess?`,
+      options: opts.map(p => ({ html: esc(p), correct: p === s[1] })),
+      explain: `${esc(s[1])}: ${esc(processes[s[1]] || "")}`, src: "Kannengieser (2019), S. 69, Tab. 3.14" });
+  },
+  definition() {
+    const all = [...ERS_NAMES, ...syll.map(s => s[0])];
+    const name = one(all.filter(n => processes[n]));
+    let def = processes[name].replace(/ Z\. B\. .*$/, "");
+    name.split(/[\s\/()]+/).filter(w => w.length > 4).forEach(w => { def = def.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "…"); });
+    def = def.replace(/„…“/g, "…");
+    const opts = shuffle([name, ...distractNames(name, all, 3)]);
+    return single({ tag: "Definition", key: "d" + name,
+      prompt: "Welcher Prozess wird hier beschrieben?", quote: def,
+      options: opts.map(p => ({ html: esc(p), correct: p === name })),
+      explain: `${esc(name)}: ${esc(processes[name])}`, src: "Kannengieser (2019), S. 69, Tab. 3.14" });
+  },
+  artikulationsart() {
+    const gid = one(["plos", "nas", "fri", "aff"]);
+    const pool = PHON.filter(c => ["plos", "nas", "fri", "aff"].includes(c.g) && c.status === "Phonem");
+    const right = pick(pool.filter(c => c.g === gid), 2 + rnd(2)), wrong = pick(pool.filter(c => c.g !== gid), 6 - right.length);
+    return multi({ tag: "Artikulationsart", key: "a" + gid,
+      prompt: `Welche dieser Laute sind ${G[gid].label}?`,
+      options: shuffle([...right.map(c => ({ html: c.ipa, ipa: true, correct: true })), ...wrong.map(c => ({ html: c.ipa, ipa: true, correct: false, note: G[c.g].one }))]),
+      explain: `${G[gid].label} hier: ${right.map(c => ipa("[" + c.ipa + "]")).join(", ")}.`, src: "Kannengieser (2019), Tab. 3.5" });
+  },
+  artikulationsort() {
+    const c = one(PHON.filter(c => c.place && c.place !== "dental"));
+    const opts = shuffle([c.place, ...pick(PLACES.filter(p => p !== c.place), 3)]);
+    return single({ tag: "Artikulationsort", key: "o" + c.ipa,
+      prompt: `Wo wird ${ipa("[" + c.ipa + "]")} gebildet?`, spec: c.ipa,
+      options: opts.map(p => ({ html: p, correct: p === c.place })),
+      explain: `${ipa("[" + c.ipa + "]")} ist ein ${esc(c.name)}.`, src: "Kannengieser (2019), Tab. 3.4" });
+  },
+  lautName() {
+    const pool = PHON.filter(c => c.name);
+    const c = one(pool), same = pool.filter(x => x !== c && x.g === c.g);
+    const others = pick(same.length >= 3 ? same : pool.filter(x => x !== c), 3);
+    return single({ tag: "Lautbezeichnung", key: "n" + c.ipa,
+      prompt: `Welcher Laut ist ein <em>${esc(c.name)}</em>?`,
+      options: shuffle([c, ...others]).map(x => ({ html: x.ipa, ipa: true, correct: x === c })),
+      explain: `${ipa("[" + c.ipa + "]")} = ${esc(c.name)}.`, src: "Kannengieser (2019), Tab. 3.4/3.5" });
+  },
+  altersCheck() {
+    const ages = [2.5, 3, 3.5, 4].filter(a => DATED.some(d => a < d.age - 1e-6) && DATED.some(d => a >= d.age - 1e-6));
+    const age = one(ages);
+    const yes = DATED.filter(d => age < d.age - 1e-6), no = DATED.filter(d => age >= d.age - 1e-6);
+    const ny = Math.min(yes.length, 1 + rnd(3));
+    const items = shuffle([...pick(yes, ny), ...pick(no, 5 - ny)]);
+    return multi({ tag: "Fallbeispiel", key: "c" + age + items.map(d => d.plain).join(),
+      prompt: `Ein Kind ist ${fmt(age)} Jahre alt. Welche dieser Prozesse sind in diesem Alter <b>noch physiologisch</b>?`,
+      options: items.map(d => ({ html: `${d.label}${SYLL_NAMES.has(d.proc) ? "" : ` <small style="color:var(--ink-3)">(${esc(d.proc)})</small>`}`, correct: age < d.age - 1e-6, note: "bis " + fmt(d.age - 1 / 12) })),
+      explain: "Physiologisch, solange das Kind jünger ist als das Überwindungsalter: " + items.map(d => `${SYLL_NAMES.has(d.proc) ? esc(d.proc) : d.label}: bis ${fmt(d.age - 1 / 12)}`).join("; ") + ".", src: "Fox-Boyer (2023), S. 74, Tab. 2.12" });
+  },
+};
+
+function makeQuiz() {
+  const order = shuffle(["erwerb", "erwerbMulti", "ueberwunden", "ueberwunden", "prozessName", "prozessName", "definition", "artikulationsart", "artikulationsort", "lautName", "altersCheck", "definition"]).slice(0, N_Q);
+  const qs = [], seen = new Set();
+  for (const t of order) {
+    for (let i = 0; i < 25; i++) { const q = GEN[t](); if (!seen.has(q.key)) { seen.add(q.key); qs.push(q); break; } }
+  }
+  return qs;
+}
+
+// ---------- UI ----------
+const $ = s => document.querySelector(s);
+let state = { qs: makeQuiz(), i: 0, sel: new Set(), checked: false, results: [] };
+
+function render() {
+  const { qs, i } = state;
+  if (i >= qs.length) return renderResult();
+  const q = qs[i];
+  $("#count").textContent = `Frage ${i + 1} / ${qs.length}`;
+  $("#prog").style.width = `${(i / qs.length) * 100}%`;
+  const opts = q.options.map((o, k) => {
+    let cls = "opt", res = "";
+    if (state.checked) {
+      const s = state.sel.has(k);
+      if (o.correct && s) { cls += " good"; res = "richtig"; }
+      else if (!o.correct && s) { cls += " wrong"; res = o.note ? o.note : "falsch"; }
+      else if (o.correct) { cls += " missed"; res = "richtig"; }
+      else if (o.note && q.multi) res = `<span style="color:var(--ink-3);font-weight:600;text-transform:none">${esc(o.note)}</span>`;
+    }
+    return `<button type="button" class="${cls}" data-k="${k}" aria-pressed="${state.sel.has(k)}" ${state.checked ? "disabled" : ""}>
+      <span class="box" aria-hidden="true"></span><span class="lab${o.ipa ? " ipa" : ""}">${o.html}</span><span class="res">${res}</span></button>`;
+  }).join("");
+  let fb = "";
+  if (state.checked) {
+    const ok = state.results[i];
+    fb = `<div class="fb ${ok ? "ok" : "bad"}" role="status"><strong>${ok ? "Richtig!" : q.multi ? "Nicht ganz – richtig wären die grün markierten." : "Leider falsch."}</strong><p>${q.explain}</p><span class="src">Quelle: ${esc(q.src)}</span></div>`;
+  }
+  $("#main").innerHTML = `<section class="card" aria-live="polite">
+    <div class="kind"><span class="tag">${esc(q.tag)}</span><span class="mode ${q.multi ? "multi" : ""}">${q.multi ? "Mehrere Antworten" : "Eine Antwort"}</span></div>
+    ${q.spec ? `<div class="spec" aria-hidden="true">${esc(q.spec)}</div>` : ""}
+    <h1 class="q">${q.prompt}</h1>
+    ${q.quote ? `<p class="quote">„${esc(q.quote)}“</p>` : ""}
+    <div class="opts ${q.multi ? "multi" : ""}" role="group">${opts}</div>${fb}</section>`;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const k = +b.dataset.k;
+    if (q.multi) state.sel.has(k) ? state.sel.delete(k) : state.sel.add(k);
+    else state.sel = new Set([k]);
+    render();
+  });
+  $("#actions").innerHTML = state.checked
+    ? `<button class="btn" id="next" type="button">${i + 1 < qs.length ? "Weiter" : "Auswertung"}</button>`
+    : `<button class="btn" id="check" type="button" ${state.sel.size ? "" : "disabled"}>Prüfen</button>`;
+  if ($("#check")) $("#check").onclick = () => {
+    const ok = q.options.every((o, k) => o.correct === state.sel.has(k));
+    state.results[i] = ok; state.answers = state.answers || []; state.answers[i] = [...state.sel];
+    state.checked = true; render();
+    $("#main .fb")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  };
+  if ($("#next")) $("#next").onclick = () => { state.i++; state.sel = new Set(); state.checked = false; render(); window.scrollTo(0, 0); };
+}
+
+function renderResult() {
+  const { qs, results } = state, n = results.filter(Boolean).length;
+  let best = null;
+  try { best = +localStorage.getItem("quiz-best") || 0; if (n > best) localStorage.setItem("quiz-best", n); } catch (e) {}
+  $("#count").textContent = "Fertig";
+  $("#prog").style.width = "100%";
+  const msg = n >= 9 ? "Sehr sicher – das sitzt." : n >= 7 ? "Gut! Ein paar Details nochmals anschauen." : n >= 5 ? "Solide Basis – die markierten Fragen wiederholen." : "Am besten Cheat Sheet und Zeitstrahl nochmals durchgehen.";
+  $("#main").innerHTML = `<section class="card">
+    <span class="tag">Ergebnis</span>
+    <div class="score">${n}<span> / ${qs.length}</span></div>
+    <p class="sub">${msg}${best != null && best > 0 ? ` Bisher bestes Ergebnis: ${Math.max(best, n)} / ${qs.length}.` : ""}</p>
+    <ol class="review">${qs.map((q, k) => {
+      const right = q.options.filter(o => o.correct).map(o => o.ipa ? ipa(o.html) : o.html).join(", ");
+      return `<li><b class="${results[k] ? "y" : "n"}">${results[k] ? "✓" : "✗"}</b><div>${q.prompt}${q.quote ? ` <i>„${esc(q.quote)}“</i>` : ""}<span class="ans">Richtig: ${right}</span></div></li>`;
+    }).join("")}</ol></section>`;
+  $("#actions").innerHTML = `<button class="btn" id="again" type="button">Neues Quiz</button>`;
+  $("#again").onclick = () => { state = { qs: makeQuiz(), i: 0, sel: new Set(), checked: false, results: [] }; render(); window.scrollTo(0, 0); };
+}
+
+render();
+</script>
+
+</body>
+</html>
