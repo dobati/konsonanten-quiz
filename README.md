@@ -6,4 +6,4 @@ Lernmaterial zu Erwerbsalter und phonologischen Prozessen (0–6 Jahre): ein Qui
 
 Erstellt von Dolores Lemmenmeier, 2026.
 
-Quellen: Kannengieser, S. (2019). *Sprachentwicklungsstörungen* (4. Aufl.) · Fox-Boyer, A. (2023). *Kindliche Aussprachestörungen. Phonologischer Erwerb – Differenzialdiagnostik – Therapie.* Idstein: Schulz-Kirchner. Lernhilfe, ersetzt nicht die Originalliteratur.
+Quellen: Kannengieser, S. (2023). *Sprachentwicklungsstörungen* (5. Aufl.) · Fox-Boyer, A. (2016). *Kindliche Aussprachestörungen. Phonologischer Erwerb – Differenzialdiagnostik – Therapie* (7. Aufl.). Idstein: Schulz-Kirchner. Lernhilfe, ersetzt nicht die Originalliteratur.
