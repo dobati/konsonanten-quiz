@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">\n<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>Therapieplanung Spra_01</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: compact cheat sheet, one column; process strip on top, decision cards below. Same look as the other Spra_01 Lernseiten. */
+:root{
+  --bg:#f4f5f9; --card:#ffffff; --fg:#1b2030; --muted:#596074; --line:#dde1ea; --accent:#3a46b8; --soft:#eef0f5;
+  --a2:#0f7a6c; --a2-bg:#e3f4f1; --a3:#a3620a; --a3-bg:#fbefdc;
+  --font:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#13151b; --card:#1c1f28; --fg:#e8eaf0; --muted:#a2a8b8; --line:#2f3342; --accent:#8f99ff; --soft:#232733;
+  --a2:#5fd0bf; --a2-bg:#15302c; --a3:#f0b45a; --a3-bg:#3a2c15; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13151b; --card:#1c1f28; --fg:#e8eaf0; --muted:#a2a8b8; --line:#2f3342; --accent:#8f99ff; --soft:#232733;
+  --a2:#5fd0bf; --a2-bg:#15302c; --a3:#f0b45a; --a3-bg:#3a2c15; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:14.5px/1.5 var(--font)}
+.wrap{max-width:980px;margin:0 auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-size:26px;line-height:1.2;text-wrap:balance} h2{margin:0;font-size:19px} h3{margin:0;font-size:15px} p{margin:0}
+.muted{color:var(--muted)} .small{font-size:13px}
+section{display:flex;flex-direction:column;gap:10px}
+ul,ol{margin:0;padding-left:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.card.g{background:var(--a2-bg);border-color:var(--a2)} .card.o{background:var(--a3-bg);border-color:var(--a3)}
+.ex{font-size:12.5px;color:var(--muted)} .ex b{color:var(--fg)}
+.grid2{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.steps li b::before{content:counter(s) ". ";color:var(--accent)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:6px 9px;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--soft)}
+tr:last-child td{border-bottom:0}
+.key{border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0;padding:8px 12px}
+footer{font-size:12.5px;color:var(--muted)}
+@media print{body{background:#fff}.card,.tbl,.steps li{break-inside:avoid}}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <h1>Therapieplanung Spra_01</h1>
+    <p class="muted">Allgemeine Therapieentscheidungen für alle linguistischen Ebenen: Indikation, Massnahme, Priorisierung, Ziele, Methode, Evidenz. Aussprache-spezifisch: siehe «Aussprachetherapie-Kompass».</p>
+  </header>
+
+  <section>
+    <h2>1 · Ablauf</h2>
+    <ol class="steps">
+      <li><b>Diagnostik</b><span class="muted">Anamnese, Beobachtung, Tests, Spontansprache → sprachliches Profil</span></li>
+      <li><b>Indikation</b><span class="muted">Test + ICF: Ist Therapie nötig?</span></li>
+      <li><b>Massnahme</b><span class="muted">abwarten, eltern- oder kindzentriert</span></li>
+      <li><b>Priorisieren</b><span class="muted">welche Ebene, welches Ziel zuerst?</span></li>
+      <li><b>Ziele</b><span class="muted">SMART, für 10–30 Einheiten</span></li>
+      <li><b>Ansatz wählen</b><span class="muted">EBP: extern, intern, sozial</span></li>
+      <li><b>Evaluieren</b><span class="muted">Ziel erreicht? anpassen (prozessorientiert)</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>2 · Ist Therapie indiziert?</h2>
+    <div class="grid2">
+      <div class="card"><h3>Testwerte</h3>
+        <ul class="small">
+          <li><b>AWMF 2022 / Delphi (Haid et al. 2024):</b> ≥ 1,5 SD unter der Altersnorm</li>
+          <li><b>Praxis:</b> oft schon ab 1 SD: <b>T &lt; 40</b> bzw. <b>PR &lt; 16</b></li>
+          <li>T-Wert: Mittel 50, SD 10 → 40–60 = Durchschnitt. Rohwerte sind nicht vergleichbar.</li>
+        </ul></div>
+      <div class="card"><h3>ICF: Therapiebedarf auch, wenn …</h3>
+        <ul class="small">
+          <li>Kommunikation im Alltag beeinträchtigt ist</li>
+          <li>Teilhabe (Kita, Schule) eingeschränkt ist</li>
+          <li>weitere Entwicklung (Lernen, Interaktion) leidet</li>
+          <li>das Kind sich belastet fühlt (Störungsbewusstsein)</li>
+        </ul>
+        <p class="ex"><b>Bsp. Célestine 4;0:</b> wird auch von der Familie oft nicht verstanden, zeigt Störungsbewusstsein, ist bei Fremden schüchtern → Teilhabe und personbezogene Faktoren sprechen für Therapie.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3 · Welche Massnahme? (Frühbereich, SEV)</h2>
+    <div class="grid3">
+      <div class="card"><h3>Watchful Waiting</h3>
+        <p class="small">Bei <b>keinen oder wenigen</b> weiteren Risiken. Trotzdem Monitoring, z. B. <b>alle 3 Monate</b> (Wortschatz, Wortkombinationen, Sprachverständnis).</p>
+        <p class="ex">Nur ⅓ der SEV-Kinder holt bis 3;0 auf → Intervention im 3. Lj.</p></div>
+      <div class="card g"><h3>Elternzentriert</h3>
+        <p class="small">Eltern lernen sprachförderndes Verhalten und geben es weiter. Bsp. <b>Heidelberger Elterntraining</b>: Eltern von 2–3-Jährigen mit deutlicher Verzögerung, Gruppe ≤ 10, 7 Termine à 2 h, Nachschulung nach ½ Jahr.</p></div>
+      <div class="card o"><h3>Kindzentriert (AWMF)</h3>
+        <ul class="small"><li>keine Verbesserung nach elternzentrierter Intervention</li><li><b>rezeptive</b> Defizite</li><li>weitere <b>Risikofaktoren</b> (Familie, Bildung, nonverbale Kognition)</li></ul>
+        <p class="small">Bei rezeptiven Defiziten oder Risiken: eltern- und kindzentriert <b>kombinieren</b>.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4 · Was zuerst? Prioritäten</h2>
+    <div class="grid2">
+      <div class="card"><h3>3 Kriteriengruppen (LZ 4)</h3>
+        <ul class="small">
+          <li><b>Allgemein:</b> Alltagsrelevanz, psychosoziale Faktoren, Lehrbarkeit, <b>rezeptiv vor produktiv</b></li>
+          <li><b>Diagnosebezogen:</b> Störungsschwerpunkt, Stimulierbarkeit, Ursachen/Aufrechterhaltung, Prognose</li>
+          <li><b>Störungsspezifisch:</b> natürliche Erwerbsabfolge, Funktion für Kommunikation (z. B. <b>Lexikon vor Morphosyntax</b>)</li>
+        </ul></div>
+      <div class="card"><h3>8 Kriterien (Güntherot &amp; Gumpert 2017)</h3>
+        <ol class="small">
+          <li>Entwicklungschronologie: nächster Erwerbsschritt</li>
+          <li>Wünsche von Kind und Familie</li>
+          <li>Ursachen und aufrechterhaltende Faktoren</li>
+          <li>Fähigkeiten auf anderen Sprachebenen</li>
+          <li>Verständlichkeit rasch verbessern</li>
+          <li>Logische Abfolge</li>
+          <li>Erreichbar für das Kind</li>
+          <li>Gut vermittelbar und regelhaft zuerst</li>
+        </ol></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>5 · Ziele formulieren</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>SMART</th><th>Frage</th><th>Beispiel Timo (Plural)</th></tr></thead>
+      <tbody>
+        <tr><td><b>Spezifisch</b></td><td>Welche Leistung genau?</td><td>unterscheidet Ein- und Mehrzahl sprachlich (Form noch nicht korrekt)</td></tr>
+        <tr><td><b>Messbar</b></td><td>Wie viel, wie gemessen?</td><td>in 90 % der Kontexte in der Spontansprache</td></tr>
+        <tr><td><b>Erreichbar</b></td><td>Rahmenbedingungen da?</td><td>Eltern informiert, machen Hausaufgaben</td></tr>
+        <tr><td><b>Relevant</b></td><td>Bedeutsam für das Kind?</td><td>genauer ausdrücken, Basis für Pluralerwerb</td></tr>
+        <tr><td><b>Terminiert</b></td><td>Bis wann?</td><td>innerhalb von 4 Wochen</td></tr>
+      </tbody></table></div>
+    <div class="grid2">
+      <p class="key small"><b>Ziel = Hypothese</b> (Dannenbauer): erst im Verlauf zeigt sich, ob es stimmte. Komplexe Ziele in Unterziele teilen. Ziele nur für ein Behandlungsintervall (10–30 Einheiten) setzen.</p>
+      <p class="key small"><b>Wann ist ein Ziel erreicht?</b> &gt; 90 % korrekt in obligatorischen Kontexten (Motsch, Kannengieser) → nächstes Ziel. Dannenbauer: &gt; 50 % reicht, den Rest schafft das Kind selbst.</p>
+    </div>
+    <p class="ex"><b>Bsp. Aussprache (eigene Illustration):</b> «Lea (4;3) bildet /k/ im Wortanlaut in 9 von 10 Benennungen korrekt, innerhalb von 8 Wochen.»</p>
+  </section>
+
+  <section>
+    <h2>6 · Methode und Evidenz</h2>
+    <div class="grid2">
+      <div class="card"><h3>Evidenzbasierte Praxis: 3 Säulen</h3>
+        <ul class="small">
+          <li><b>Extern:</b> Forschung, Leitlinien (S3 AWMF 2022)</li>
+          <li><b>Intern:</b> eigene klinische Erfahrung</li>
+          <li><b>Sozial:</b> Wünsche, Bedürfnisse, Lebenssituation der Familie</li>
+        </ul>
+        <p class="small"><b>Ablauf:</b> Problem → PICO-Frage → Recherche → Studien bewerten → Übertragbarkeit prüfen → anwenden → evaluieren.</p>
+        <p class="ex"><b>PICO:</b> SEV-Kinder (P) · Heidelberger Elterntraining (I) · keine Intervention (C) · mit 3 J. im Normbereich (O)?</p>
+        <p class="small muted">Evidenzlage (Hartmann 2013): wenige, kleine, meist englischsprachige Studien → Leitlinien kritisch mit interner und sozialer Evidenz verbinden.</p></div>
+      <div class="card"><h3>Methodische Grundtypen</h3>
+        <ul class="small">
+          <li><b>Implizit:</b> Input, Modellieren, Kind entdeckt Regel selbst</li>
+          <li><b>Explizit:</b> bewusstes Nachdenken über Sprache</li>
+          <li><b>PLAN</b> (Siegmüller &amp; Kauschke) kombiniert beides:
+            <ul><li><b>Inputspezifizierung:</b> Zielstruktur häufig und prägnant, z. B. in Inputgeschichten (rezeptiv)</li>
+            <li><b>Metasprachliches Reflektieren:</b> Problem bewusst machen, Begriffe einführen</li>
+            <li><b>Kontrastierung:</b> Strukturen vergleichen</li></ul></li>
+          <li>Hierarchisch aufbauen, z. B. Präpositionen: <i>in → auf/unter → vor/hinter → neben/zwischen</i></li>
+        </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>7 · Fallarbeit: Leitfragen</h2>
+    <div class="card">
+      <ol class="small">
+        <li><b>Profil:</b> Meilensteine einschätzen (Verständnis, Produktion, Kommunikation, Kognition, Spiel). Liegt eine SES vor, in welchen Bereichen?</li>
+        <li><b>Massnahme:</b> abwarten, Elternberatung, Therapie?</li>
+        <li><b>Ziele und Vorgehen:</b> was zuerst, mit welchem Ansatz?</li>
+        <li><b>Umfeld:</b> Wie unterstützen Eltern, Kita, Schule im Alltag? Fachsprache übersetzen, Äusserungen korrekt wiederholen statt korrigieren.</li>
+      </ol>
+      <p class="ex"><b>Mehrsprachigkeit beachten:</b> Margo 3;3 (Spanisch, Hochdeutsch, Englisch, Schweizerdeutsch) – Erwerb in allen Sprachen erfragen.</p>
+    </div>
+  </section>
+
+  <footer>Quellen: HfH Spra_01, Lernmodul LZ 4 (Indikation, EBP, ICF, Priorisierung, Frühbereich; AWMF 2022); Güntherot &amp; Gumpert (2017), GreTa: Therapieplanung; Kannengieser (2023), Patholinguistische Therapie (PLAN); Workshop «Fallarbeit Frühbereich» (Bühler, 01.12.2026).</footer>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">\n<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>Aussprachetherapie-Kompass</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: compact cheat sheet, one column; decision flow on top, reference tables below. Same look as the other Spra_01 Lernseiten. */
+:root{
+  --bg:#f4f5f9; --card:#ffffff; --fg:#1b2030; --muted:#596074; --line:#dde1ea; --accent:#3a46b8; --soft:#eef0f5;
+  --phonet:#0f7a6c; --phonet-bg:#e3f4f1; --phonol:#3a46b8; --phonol-bg:#e8eafb;
+  --ips:#a3620a; --ips-bg:#fbefdc; --ved:#a8324e; --ved-bg:#f9e4ea;
+  --font:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#13151b; --card:#1c1f28; --fg:#e8eaf0; --muted:#a2a8b8; --line:#2f3342; --accent:#8f99ff; --soft:#232733;
+  --phonet:#5fd0bf; --phonet-bg:#15302c; --phonol:#9aa3ff; --phonol-bg:#22264a; --ips:#f0b45a; --ips-bg:#3a2c15; --ved:#f08aa3; --ved-bg:#3d1d26; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13151b; --card:#1c1f28; --fg:#e8eaf0; --muted:#a2a8b8; --line:#2f3342; --accent:#8f99ff; --soft:#232733;
+  --phonet:#5fd0bf; --phonet-bg:#15302c; --phonol:#9aa3ff; --phonol-bg:#22264a; --ips:#f0b45a; --ips-bg:#3a2c15; --ved:#f08aa3; --ved-bg:#3d1d26; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:14.5px/1.5 var(--font)}
+.wrap{max-width:980px;margin:0 auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-size:26px;line-height:1.2;text-wrap:balance} h2{margin:0;font-size:19px} h3{margin:0;font-size:15px} p{margin:0}
+.muted{color:var(--muted)} .small{font-size:13px} .ipa{font-family:var(--mono);font-size:.93em}
+section{display:flex;flex-direction:column;gap:10px}
+ul{margin:0;padding-left:18px}
+.node{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:4px;min-width:0}
+.node.q{border:2px dashed var(--line)}
+.node .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.phonet{background:var(--phonet-bg)!important;border-color:var(--phonet)!important}
+.phonol{background:var(--phonol-bg)!important;border-color:var(--phonol)!important}
+.ips{background:var(--ips-bg)!important;border-color:var(--ips)!important}
+.ved{background:var(--ved-bg)!important;border-color:var(--ved)!important}
+.ex{font-size:12.5px;color:var(--muted)} .ex b{color:var(--fg)}
+.go{font-weight:700} .go::before{content:"➜ ";color:var(--muted)}
+.arrow{align-self:center;color:var(--muted);font-size:12px;line-height:1;padding:3px 0}
+.flow{display:flex;flex-direction:column}
+.split{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.col{display:flex;flex-direction:column;min-width:0}
+.lbl{align-self:flex-start;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;margin-bottom:4px;border:1px solid var(--line);background:var(--card)}
+@media (max-width:700px){.split{grid-template-columns:minmax(0,1fr)}}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:540px;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:6px 9px;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--soft)}
+tr:last-child td{border-bottom:0} td.age{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--phonet);border-radius:8px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.steps li b::before{content:counter(s) ". ";color:var(--phonet)}
+.grid2{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.key{border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0;padding:8px 12px}
+footer{font-size:12.5px;color:var(--muted)}
+a{color:var(--accent)}
+@media print{body{background:#fff}.node,.tbl,.steps li{break-inside:avoid}}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <h1>Aussprachetherapie-Kompass</h1>
+    <p class="muted">Phonetik/Phonologie: Vom Befund zur Therapie. Spra_01, LZ 3 und LZ 4. Die allgemeine Therapieplanung (Indikation, ICF, SMART, EBP) steht im Cheat Sheet «Therapieplanung».</p>
+  </header>
+
+  <section>
+    <h2>1 · Entscheidungsbaum</h2>
+    <div class="flow">
+      <div class="node"><span class="tag">Diagnostik</span>
+        <p>Anamnese · Aussprachetest (<b>PDSS</b> 2;6–6;11, <b>PLAKSS-II</b> 2–6 J.) · Spontansprache · Fehleranalyse (Ersetzung, Auslassung, Reduktion, Umstellung; Wortposition) · <b>Stimulierbarkeit</b></p></div>
+      <div class="arrow">▼</div>
+      <div class="node q"><span class="tag">A · Phonetisch oder phonologisch?</span>
+        <p>Einzelner Laut <b>motorisch falsch gebildet</b>, auch isoliert? Oder wird ein bildbarer Laut <b>im Wort systematisch ersetzt / ausgelassen</b>?</p></div>
+      <div class="arrow">▼</div>
+      <div class="split">
+        <div class="col"><span class="lbl">phonetisch</span>
+          <div class="node phonet"><span class="tag">Artikulationsstörung = Sprechstörung</span>
+            <p class="ex"><b>Bsp.:</b> Sigmatismus interdentalis <i>Sonne</i> <span class="ipa">[θɔnə]</span></p>
+            <p class="small">Start: bei Störungsbewusstsein / fehlender Spontanremission; Sigmatismus unabhängig vom Zahnwechsel.</p>
+            <p class="go">Klassisch-motorische Artikulationstherapie (Van Riper) → Abschnitt 3</p></div>
+        </div>
+        <div class="col"><span class="lbl">phonologisch = SES</span>
+          <div class="node q phonol"><span class="tag">B · Konsequent? 25-Wörter-Test (PLAKSS-II)</span>
+            <p class="small">25 Wörter 3× benennen. Wort inkonsequent, wenn 1 von 3 Formen abweicht (phonetische Unterschiede zählen nicht).</p>
+            <p class="ex"><b>Inkonsequent:</b> <i>Banane</i> <span class="ipa">[baneː] [maneː] [badeː]</span></p></div>
+        </div>
+      </div>
+      <div class="arrow">▼</div>
+      <div class="split">
+        <div class="col"><span class="lbl">&lt; 40 % · konsequent</span>
+          <div class="node phonol"><span class="tag">C · Welche Prozesse?</span>
+            <ul class="small"><li><b>Physiologisch</b>, &gt; ½ Jahr über Überwindungsalter → phonologische Verzögerung</li>
+            <li><b>Pathologisch</b> (ungewöhnlich) → konsequente phonologische Störung</li></ul>
+            <p class="ex"><b>Bsp.:</b> Rückverlagerung <i>Tanne</i> <span class="ipa">[kanə]</span> = pathologisch · Vorverlagerung <i>Kanne</i> <span class="ipa">[tanə]</span> mit 5;0 = stagnierend</p>
+            <p class="small">Start: phonologische Störung im 4. Lj.; nur physiologische Prozesse: nach dem Überwindungsalter.</p>
+            <p class="go">Phonologischer, kontrastiver Ansatz (S3) → Abschnitte 2 + 4</p></div>
+        </div>
+        <div class="col"><span class="lbl">≥ 40 % · inkonsequent</span>
+          <div class="node q"><span class="tag">D · IPS oder VED?</span>
+            <p class="small">Inkonsequenz kommt bei beiden vor. VED-Hinweise: Suchbewegungen, Nachsprechen nicht besser, Oromotorik/Prosodie auffällig, eingeschränktes Phoninventar.</p></div>
+          <div class="arrow">▼</div>
+          <div class="split" style="gap:8px">
+            <div class="node ved small"><b>VED?</b> sprechmotorisch abklären (S3 S. 77–80)</div>
+            <div class="node ips small"><b>IPS</b> (≈10 %): Nachsprechen deutlich besser</div>
+          </div>
+          <div class="arrow">▼</div>
+          <div class="node ips"><p class="go">Wortform stabilisieren: Kernvokabular / Inkonsequenz-Therapie</p>
+            <p class="small">Alle 10 Einheiten 25-Wörter-Test. &lt; 40 % → Restprozesse phonologisch (P.O.P.T.).</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2 · Welcher Prozess zuerst? (Kannengieser 2023, S. 112)</h2>
+    <div class="grid2">
+      <div class="node">
+        <ol style="margin:0;padding-left:18px" class="small">
+          <li>Behandlungsbedürftige Prozesse auflisten (konstant, &gt; ½ J. verzögert oder ungewöhnlich).</li>
+          <li>Die «schwersten» markieren: häufigste und ungewöhnliche.</li>
+          <li>Ungewöhnliche da → mit dem häufigsten beginnen. Sonst erwerbsorientiert: am stärksten verzögerter zuerst.</li>
+        </ol>
+        <p class="small"><b>Ausserdem:</b> pathologisch vor physiologisch · stark störende Verständlichkeit zuerst (Teilhabe) · früher fälliger vor später fälligem Prozess.</p>
+      </div>
+      <div class="node">
+        <p class="small"><b>Therapie empfehlenswert ab</b> (Tab. 3.17, Auswahl)</p>
+        <table style="min-width:0;font-size:12.5px"><tbody>
+          <tr><td class="age">2;6–3;0</td><td>Ersetzung vieler Anlaute (/h/, /d/) · regelmässige Silbenöffnung <i>Bus</i> <span class="ipa">[bʊ]</span></td></tr>
+          <tr><td class="age">3;0</td><td>Labialisierung · Velarisierung <i>Tanne</i> <span class="ipa">[kanə]</span> · Plosivierung <i>Sonne</i> <span class="ipa">[tɔnə]</span> · Reduktion Konsonantenverbindungen <i>Blume</i> <span class="ipa">[buːmə]</span></td></tr>
+          <tr><td class="age">3;6–4;0</td><td>Glottalisierung /ʀ/ · Auslassung unbetonter Silben <i>Banane</i> <span class="ipa">[naːnə]</span> · Lautadditionen</td></tr>
+          <tr><td class="age">4;0</td><td>Vorverlagerung /k g ŋ/ <i>Kanne</i> <span class="ipa">[tanə]</span> · Liquiden · Deaffrizierung <i>Zug</i> <span class="ipa">[suːk]</span></td></tr>
+          <tr><td class="age">4;6–5;0</td><td>Entstimmung · Vorverlagerung /ʃ ç/ <i>Schuh</i> <span class="ipa">[suː]</span> · initiale Konsonantenverbindungen</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3 · Phonetische Therapie (Bsp. /ʃ/)</h2>
+    <ol class="steps">
+      <li><b>Mundmotorische Vorbereitung</b><span class="muted">falls nötig: Lippen vorstülpen, Luftstrom lenken</span></li>
+      <li><b>Hörtraining</b><span class="muted">/ʃ/ vs. /s/ unterscheiden</span></li>
+      <li><b>Lautanbahnung</b><span class="muted">aus /t/ mit vorgestülpten Lippen; aus geflüstertem <i>ich</i>; aus /s/</span></li>
+      <li><b>Lautfestigung</b><span class="muted">isoliert + Silben: Eisenbahn, jede Schiene mit /ʃ/</span></li>
+      <li><b>Übungssprache</b><span class="muted">Wort: <i>Schaf, Tasche, Fisch</i>; Satz: «Ich schenke dir …»</span></li>
+      <li><b>Transfer</b><span class="muted">gelenkte → freie Spontansprache, Eltern/Kita</span></li>
+    </ol>
+    <div class="tbl"><table>
+      <thead><tr><th>Anbahnungsmethode</th><th>Prinzip · Beispiel</th></tr></thead>
+      <tbody>
+        <tr><td><b>Imitation</b></td><td>Vorbild nachahmen, Spiegel</td></tr>
+        <tr><td><b>Ableitung</b></td><td>aus beherrschtem Laut: <span class="ipa">[s]</span> aus <span class="ipa">[t]</span></td></tr>
+        <tr><td><b>Geräusch</b></td><td>nicht-sprachliches Geräusch: <span class="ipa">[ʀ]</span> aus Knurren</td></tr>
+        <tr><td><b>Instruktion</b></td><td>verbale Anleitung, Bewegung in Schritte zerlegen, Modell</td></tr>
+        <tr><td><b>Isolierung</b></td><td>Schlüsselwort, in dem der Laut gelingt, «herausschälen»</td></tr>
+        <tr><td><b>Passiv</b></td><td>Artikulatoren mit Hand/Spatel einstellen, schnell abbauen</td></tr>
+        <tr><td><b>BULA</b></td><td>parallele Hand-/Fussbewegung: /ʃ/ Handkanten nach vorne schieben</td></tr>
+        <tr><td><b>Nicht-segmental</b></td><td>von Anfang an in Silben (Koartikulation nutzen)</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section>
+    <h2>4 · Phonologische Ansätze (konsequent)</h2>
+    <p class="key small"><b>S3:</b> phonologischer Ansatz bei stagnierenden physiologischen <i>und</i> pathologischen Prozessen. Ziel = fehlende <b>Kontraste</b> aufbauen. <b>Rezeptiv vor expressiv.</b> Explizit (Metaphon, P.O.P.T.: über Lautmerkmale nachdenken) vs. implizit (Minimalpaare, Inputtherapie: Funktion über Wortbedeutung erleben).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Ansatz</th><th>Vorgehen</th><th>Für wen</th><th>Evidenz (S3)</th></tr></thead>
+      <tbody>
+        <tr><td><b>P.O.P.T.</b></td><td>rezeptive Vorphase → Ziel-/Ersatzlaut unterscheiden → Produktion → Eigenkontrolle; intervallartig</td><td>ab ~3 J., jeder Schweregrad</td><td>31 Kinder, Ø 19 Einheiten; kleine N</td></tr>
+        <tr><td><b>Minimalpaare</b></td><td><i>Kanne–Tanne</i>, <i>Tasse–Kasse</i>: Missverständnis erleben → Produktion → Satz</td><td>leicht–moderat, stimulierbar, konsequent</td><td>am besten belegt (2 RCTs); Deutsch: Fallberichte</td></tr>
+        <tr><td><b>Metaphon</b></td><td>Merkmal begrifflich («vorne–hinten») → Geräusch → Laut → Wort → Satz; eigene Fehler korrigieren</td><td>ab ~4–5 J.</td><td>begrenzt</td></tr>
+        <tr><td><b>Zyklisch</b></td><td>mehrere Prozesse in kurzen, wiederkehrenden Zyklen + tägliches Heimtraining</td><td>ab ~2;6, sehr unverständlich</td><td>1 RCT; Deutsch: keine</td></tr>
+        <tr><td><b>PLAN</b></td><td>entwicklungsorientiert, feste Prozessreihenfolge, rezeptiv + expressiv</td><td>Wort-/Silbenstruktur, Substitution</td><td>keine Studien</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section>
+    <h2>5 · Inkonsequente phonologische Störung (IPS)</h2>
+    <div class="grid2">
+      <div class="node ips"><h3>Kernvokabular (Dodd)</h3>
+        <p class="small">8 Wo., 2×/Wo. 30 Min. · ~50 funktionale Wörter, 10 pro Woche · Ziel: immer <b>gleiche</b> Wortform (noch nicht korrekt) · Eltern/Kita üben mit.</p>
+        <p class="small"><b>S3-Empfehlung 20</b> (Grad 0, 96 %). Kritik Fox-Boyer: drillartig, im deutschsprachigen Raum schwer übertragbar.</p></div>
+      <div class="node ips"><h3>Inkonsequenz-Therapie (Fox-Boyer)</h3>
+        <p class="small">Rezeptiv (Lautfolgen unterscheiden) + expressiv (Eigenkontrolle bei Imitation) · phonetische Fehler zunächst ignorieren, Annäherung ok (Pusten für /f/) · 10–20 Einheiten, dann P.O.P.T.</p>
+        <p class="small"><b>Evidenz:</b> nur 4 Fallstudien.</p></div>
+    </div>
+    <p class="small muted">Allgemein: Laut → Silbe → Wort → Phrase → Spontansprache · Dosis eher hoch (2×/Wo. 20–40 Min.) · Eltern einbeziehen · Gruppe nicht schlechter als Einzel.</p>
+  </section>
+
+  <footer>Quellen: HfH Spra_01, Lernmodule LZ 3 und LZ 4 (inkl. S3-Leitlinie AWMF 2022; Kannengieser 2023, Tab. 3.17/3.19); Workshop «Phonetische Störungen: Therapie» (Schäli, 01.12.2026); Brügge &amp; Mohs (2021). Beispielwörter in Abschnitt 1–2 sind eigene Illustrationen.</footer>
+</div>
+
+</body>
+</html>

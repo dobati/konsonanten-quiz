@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">\n<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>Therapie-Quiz Spra_01</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Noto+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: one exam question per screen; Kprim rows with richtig/falsch toggles; action bar fixed at the bottom for thumbs */
+:root{
+  --bg:#f4f3f8; --surface:#ffffff; --surface-2:#eae8f1; --ink:#1c1a26; --ink-2:#4d4a5c; --ink-3:#7f7b90;
+  --line:#dcd9e5; --accent:#5b3fc4; --accent-ink:#ffffff; --ok:#1e7f52; --ok-bg:#e3f4ea; --bad:#b93a24; --bad-bg:#fbe7e2; --half:#9a6400; --half-bg:#fbf0d9;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"Noto Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111018; --surface:#1a1824; --surface-2:#252232; --ink:#ebe9f2; --ink-2:#b8b4c8; --ink-3:#8a869c;
+    --line:#2e2b3c; --accent:#a996ff; --accent-ink:#111018; --ok:#5fd39a; --ok-bg:#143326; --bad:#ff8a73; --bad-bg:#3a1c16; --half:#f0bf5a; --half-bg:#3a2d10; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111018; --surface:#1a1824; --surface-2:#252232; --ink:#ebe9f2; --ink-2:#b8b4c8; --ink-3:#8a869c;
+  --line:#2e2b3c; --accent:#a996ff; --accent-ink:#111018; --ok:#5fd39a; --ok-bg:#143326; --bad:#ff8a73; --bad-bg:#3a1c16; --half:#f0bf5a; --half-bg:#3a2d10; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding-block:20px 120px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 22px/1.1 var(--display);letter-spacing:-.01em}
+.brand small{display:block;font:500 12px/1.3 var(--body);color:var(--ink-3);margin-top:3px}
+.count{font:600 13px/1 var(--body);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:99px;padding:6px 12px;font:600 13px/1 var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 18px;display:flex;flex-direction:column;gap:14px}
+.kind{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font:600 11.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.mode{font:600 12px/1 var(--body);padding:5px 9px;border-radius:99px;background:var(--surface-2);color:var(--ink-2)}
+.mode.kp{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.q{font:600 19px/1.38 var(--display);margin:0;text-wrap:pretty}
+.hint{font-size:13.5px;color:var(--ink-3);margin:-4px 0 0}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:400 15.5px/1.45 var(--body);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.opt .l{flex:none;font-weight:700;color:var(--ink-3);width:18px}
+.opt .t{flex:1;min-width:0}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.opt[aria-pressed="true"] .l{color:var(--accent)}
+.opt.good{border-color:var(--ok);background:var(--ok-bg)} .opt.wrong{border-color:var(--bad);background:var(--bad-bg)} .opt.missed{border-style:dashed;border-color:var(--ok)}
+.opt:disabled{cursor:default}
+.kprow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 12px 12px 14px;border:1.5px solid var(--line);border-radius:14px}
+.kprow .t{font-size:15.5px;line-height:1.45;min-width:0}
+.kprow .t b{color:var(--ink-3);margin-right:6px}
+.rf{display:flex;gap:6px}
+.rf button{min-width:64px;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);font:600 13.5px/1 var(--body);cursor:pointer}
+.rf button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.rf button:disabled{cursor:default}
+.kprow.good{border-color:var(--ok);background:var(--ok-bg)} .kprow.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.kprow .sol{grid-column:1/-1;font-size:13px;color:var(--ink-2)}
+.kprow .sol b{color:inherit;margin:0}
+@media (max-width:460px){.kprow{grid-template-columns:1fr}.rf button{flex:1}}
+.fb{border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.fb.ok{background:var(--ok-bg)} .fb.bad{background:var(--bad-bg)} .fb.half{background:var(--half-bg)}
+.fb strong{font:700 15px/1.3 var(--body)}
+.fb.ok strong{color:var(--ok)} .fb.bad strong{color:var(--bad)} .fb.half strong{color:var(--half)}
+.fb p{margin:0;font-size:14.5px}
+.fb .src{font-size:12.5px;color:var(--ink-2)}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.actions{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.actions .in{max-width:680px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;min-height:52px;border:0;border-radius:14px;font:700 16px/1 var(--body);cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.score{font:800 60px/1 var(--display);font-variant-numeric:tabular-nums}
+.score span{font-size:26px;color:var(--ink-3);font-weight:600}
+.sub{color:var(--ink-2);margin:0}
+.review{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.review li{display:grid;grid-template-columns:40px 1fr;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:14px}
+.review .p{font-weight:700;font-variant-numeric:tabular-nums}
+.review .y{color:var(--ok)} .review .h{color:var(--half)} .review .n{color:var(--bad)}
+.foot{font-size:12.5px;color:var(--ink-3);text-align:center;margin:0}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">Therapie-Quiz Spra_01<small>Single Choice &amp; Kprim · Aussprache und Therapieplanung</small></div>
+    <div class="count" id="count"></div>
+  </header>
+  <div class="filters" id="filters" role="group" aria-label="Thema wählen"></div>
+  <div class="bar" aria-hidden="true"><i id="prog" style="width:0"></i></div>
+  <main id="main"></main>
+  <p class="foot">Kprim: 4/4 richtig = 1 Punkt, 3/4 = ½ Punkt, sonst 0. Fragen auf Basis von LZ 3/LZ 4, Kannengieser (2023), GreTa (2017) und den Workshops vom 01.12.2026.</p>
+</div>
+<div class="actions"><div class="in" id="actions"></div></div>
+
+<script>
+const N_Q = 10;
+// t: "sc" (Single Choice, a = Index) | "kp" (Kprim, a = [richtig?] je Aussage)
+const Q = [
+// ---------- Phonetik / Phonologie ----------
+{lz:"pp",src:"LZ 4, Phonetik-Phonologie",t:"sc",q:"Was unterscheidet eine phonetische von einer phonologischen Aussprachestörung?",o:["Bei der phonetischen Störung ist ein Laut motorisch fehlgebildet, bei der phonologischen ist das Regelsystem betroffen.","Phonetische Störungen gelten als Sprachentwicklungsstörung, phonologische als Sprechstörung.","Bei der phonologischen Störung kann der Laut auch isoliert nie korrekt gebildet werden.","Phonetische Störungen betreffen immer mehrere Lautklassen gleichzeitig."],a:0,ex:"Phonetisch = Sprechstörung (z. B. Sigmatismus), phonologisch = SES."},
+{lz:"pp",src:"LZ 3, Inkonsequenztest",t:"sc",q:"Ab welcher Inkonsequenzrate im 25-Wörter-Test der PLAKSS-II spricht man im Deutschen von inkonsequenter Wortrealisation?",o:["≥ 40 %","≥ 25 %","≥ 50 %","≥ 10 %"],a:0},
+{lz:"pp",src:"LZ 3, Inkonsequenztest",t:"kp",q:"Aussagen zum 25-Wörter-Inkonsequenztest:",o:["Die 25 Wörter werden in derselben Sitzung je dreimal produziert.","Ein Wort gilt als inkonsequent, wenn mindestens eine der drei Realisationen abweicht.","Rein phonetische Unterschiede (z. B. interdentales /s/) zählen als phonologische Inkonsistenz.","Eine hohe Inkonsequenzrate allein beweist eine IPS."],a:[true,true,false,false],ex:"Phonetische Unterschiede zählen nicht; Inkonsequenz kommt auch bei VED vor."},
+{lz:"pp",src:"LZ 3, Differenzialdiagnostik",t:"kp",q:"Welche Merkmale sprechen eher für eine IPS als für eine VED?",o:["Nachsprechen gelingt deutlich besser als Benennen.","Artikulatorische Suchbewegungen.","Weitgehend altersentsprechendes Phoninventar.","Auffällige Prosodie."],a:[true,false,true,false],ex:"Suchbewegungen und Prosodieauffälligkeiten deuten auf VED."},
+{lz:"pp",src:"LZ 4, IPS",t:"sc",q:"Was ist das erste Therapieziel bei einer inkonsequenten phonologischen Störung?",o:["Eine stabile, immer gleiche Wortform, auch wenn sie noch nicht korrekt ist.","Die korrekte Bildung aller Sibilanten.","Die Überwindung des häufigsten pathologischen Prozesses.","Der Aufbau der phonologischen Bewusstheit auf Silbenebene."],a:0},
+{lz:"pp",src:"LZ 4, IPS",t:"kp",q:"Aussagen zur Kernvokabular-Therapie (Dodd):",o:["Mit dem Kind werden ca. 50 funktional wichtige Wörter ausgewählt.","Pro Woche werden etwa 10 Wörter intensiv geübt.","Die Bezugspersonen sollen nicht mitüben, um das Kind nicht zu überfordern.","Die S3-Leitlinie nennt sie ausdrücklich für die IPS (Empfehlung 20)."],a:[true,true,false,true],ex:"Der Erfolg hängt stark von der Mitarbeit der Bezugspersonen ab."},
+{lz:"pp",src:"LZ 4, IPS",t:"sc",q:"Wann gilt das erste Therapieziel bei IPS als erreicht?",o:["Wenn die Inkonsistenzrate im 25-Wörter-Test unter 40 % sinkt.","Wenn alle pathologischen Prozesse überwunden sind.","Nach genau 20 Therapieeinheiten.","Wenn das Kind keine phonetischen Fehler mehr zeigt."],a:0,ex:"Kontrolle alle 10 Einheiten, danach Restprozesse z. B. mit P.O.P.T."},
+{lz:"pp",src:"LZ 4, Inkonsequenz-Therapie",t:"sc",q:"Welches Vorgehen passt zur Inkonsequenz-Therapie nach Fox-Boyer?",o:["Phonetische Annäherungen wie Pusten statt /f/ werden vorübergehend akzeptiert.","Interdentale Sibilanten werden zuerst korrigiert.","Es wird ausschliesslich rezeptiv gearbeitet.","Sie ist durch mehrere RCTs gut belegt."],a:0,ex:"Rezeptiv + expressiv; bisher nur 4 Fallstudien."},
+{lz:"pp",src:"LZ 4, Prozessauswahl",t:"sc",q:"Ein Kind zeigt ungewöhnliche und physiologische Prozesse. Womit beginnt man nach Kannengieser (2023)?",o:["Mit dem häufigsten ungewöhnlichen Prozess.","Mit dem physiologischen Prozess, der am frühesten überwunden sein sollte.","Mit dem Prozess, der am leichtesten zu behandeln ist.","Mit allen Prozessen gleichzeitig in Zyklen."],a:0,ex:"Ohne ungewöhnliche Prozesse: erwerbsorientiert mit dem am stärksten verzögerten."},
+{lz:"pp",src:"LZ 4, Prozessauswahl",t:"kp",q:"Kriterien für die Reihenfolge der Prozesse:",o:["Pathologische Prozesse eher vor physiologischen.","Ein Prozess, der die Verständlichkeit stark einschränkt, eher zuerst.","Bei mehreren physiologischen Prozessen der zuletzt fällige zuerst.","Häufigkeit des Prozesses in der Sprache des Kindes."],a:[true,true,false,true],ex:"Erwerbslogisch: der früher fällige Prozess zuerst."},
+{lz:"pp",src:"LZ 4, Timing",t:"sc",q:"Wann sollte eine Therapie bei phonologischer Störung laut S3-Leitlinie beginnen?",o:["Im 4. Lebensjahr; bei nur stagnierenden physiologischen Prozessen nach dem Überwindungsalter.","Erst nach dem Zahnwechsel.","Grundsätzlich erst ab Schuleintritt.","Sofort ab dem 2. Geburtstag bei jedem Prozess."],a:0},
+{lz:"pp",src:"Kannengieser Tab. 3.17",t:"sc",q:"Ab wann ist eine Therapie der Vorverlagerung von /k g ŋ/ (z. B. Kanne → [tanə]) empfehlenswert?",o:["4;0","3;0","2;6","5;6"],a:0},
+{lz:"pp",src:"Kannengieser Tab. 3.17",t:"sc",q:"Welcher Prozess ist am frühesten behandlungsbedürftig?",o:["Regelmässige Silbenöffnung (z. B. Bus → [bʊ])","Entstimmung","Vorverlagerung von /ʃ/ (Schuh → [suː])","Reduzierung initialer Konsonantenverbindungen"],a:0,ex:"Silbenöffnung ab 2;6–3;0; die anderen ab 4;6–5;0."},
+{lz:"pp",src:"LZ 4, phonetische Therapie",t:"sc",q:"Welche Reihenfolge der phonetischen Therapie ist korrekt?",o:["Vorbereitung → Hörtraining → Anbahnung → Festigung → Übungssprache → Transfer","Anbahnung → Hörtraining → Transfer → Festigung","Hörtraining → Transfer → Anbahnung → Übungssprache","Übungssprache → Anbahnung → Festigung → Hörtraining"],a:0},
+{lz:"pp",src:"Kannengieser Tab. 3.19",t:"sc",q:"Ein [s] wird aus einem [t] entwickelt. Welche Anbahnungsmethode ist das?",o:["Ableitungsmethode","Isoliermethode","Passive Methode","Imitationsmethode"],a:0},
+{lz:"pp",src:"Kannengieser Tab. 3.19",t:"sc",q:"Was beschreibt die Isoliermethode?",o:["Ein Schlüsselwort, in dem der Laut korrekt gelingt, wird verlangsamt und der Laut «herausgeschält».","Der Laut wird aus einem Tiergeräusch abgeleitet.","Die Therapeutin stellt die Zunge mit einem Spatel ein.","Parallel zur Artikulation wird eine Handbewegung ausgeführt."],a:0},
+{lz:"pp",src:"LZ 4, Phonetik",t:"sc",q:"Wann beginnt die Therapie eines Sigmatismus?",o:["Bei Störungsbewusstsein oder fehlender Spontanremission, unabhängig vom Zahnwechsel.","Erst nach abgeschlossenem Zahnwechsel.","Immer im 4. Lebensjahr.","Nur wenn zusätzlich phonologische Prozesse vorliegen."],a:0},
+{lz:"pp",src:"LZ 4, phonologische Ansätze",t:"kp",q:"Aussagen zu phonologischen Therapieansätzen:",o:["Metaphon und P.O.P.T. sind explizite Ansätze.","Die Minimalpaartherapie arbeitet implizit über Bedeutungsunterschiede.","Ein expressives Training geht dem rezeptiven in der Regel voraus.","Bei konsequenter phonologischer Störung soll laut S3 ein phonologischer Ansatz eingesetzt werden."],a:[true,true,false,true],ex:"Rezeptiv vor expressiv."},
+{lz:"pp",src:"LZ 4, phonologische Ansätze",t:"sc",q:"Für welches Kind passt die Minimalpaartherapie laut Leitlinie besonders?",o:["Leichte bis moderate Störung, wenige Prozesse, Ziellaut stimulierbar, konsequente Wortproduktion.","Sehr schwer verständliches Kind mit 2;6 und vielen Prozessen.","Kind mit inkonsequenter Wortproduktion über 40 %.","Kind mit Verdacht auf VED."],a:0,ex:"Für sehr schwer verständliche junge Kinder passt eher der Zyklische Ansatz."},
+{lz:"pp",src:"LZ 4, phonologische Ansätze",t:"sc",q:"Welcher Ansatz bearbeitet mehrere Prozesse in wiederkehrenden Durchgängen und kombiniert sie mit täglichem Heimtraining?",o:["Zyklischer Ansatz","Metaphon","P.O.P.T.","Kernvokabular-Therapie"],a:0},
+{lz:"pp",src:"LZ 4, phonologische Ansätze",t:"kp",q:"Aussagen zu P.O.P.T.:",o:["Deutschsprachiger, psycholinguistisch orientierter Ansatz.","Einsetzbar ab etwa 3 Jahren und unabhängig vom Schweregrad.","Beginnt direkt mit der Produktion ohne rezeptive Phase.","In einer Studie brauchten Kinder mit konsequenter Störung im Schnitt 19 Einheiten."],a:[true,true,false,true]},
+{lz:"pp",src:"LZ 4, Metaphon",t:"sc",q:"Ab welchem Alter wird Metaphon etwa empfohlen?",o:["ab ca. 4–5 Jahren","ab ca. 2;6 Jahren","ab ca. 3 Jahren","erst ab Schuleintritt"],a:0,ex:"Metaphon verlangt metaphonologisches Nachdenken über Merkmale wie «vorne–hinten»."},
+// ---------- Therapieplanung ----------
+{lz:"tp",src:"LZ 4, Indikation",t:"sc",q:"Ab welcher Abweichung ist laut AWMF (2022) bzw. Delphi-Studie Haid et al. (2024) eine Sprachtherapie indiziert?",o:["≥ 1,5 SD unter der Altersnorm","≥ 1 SD unter der Altersnorm","≥ 2 SD unter der Altersnorm","PR < 25"],a:0,ex:"In der Praxis wird oft schon ab 1 SD (T < 40) diagnostiziert."},
+{lz:"tp",src:"LZ 4, Indikation",t:"kp",q:"Therapiebedarf im Sinne der ICF besteht auch, wenn …",o:["… die Alltagskommunikation beeinträchtigt ist.","… die Teilhabe in Kita oder Schule eingeschränkt ist.","… das Kind sich durch die Einschränkung belastet fühlt.","… nur der Rohwert unter dem Klassendurchschnitt liegt."],a:[true,true,true,false],ex:"Rohwerte erlauben keinen Altersvergleich."},
+{lz:"tp",src:"LZ 3, Testwerte",t:"sc",q:"Ein Kind erreicht T = 38. Wie ist das einzuordnen?",o:["Mehr als 1 SD unter dem Durchschnitt, auffällig.","Im Durchschnittsbereich.","Mehr als 2 SD unter dem Durchschnitt.","Überdurchschnittlich."],a:0,ex:"T-Wert: Mittel 50, SD 10; 40–60 = Durchschnitt."},
+{lz:"tp",src:"LZ 4, Frühbereich",t:"kp",q:"Eine kindzentrierte Intervention ist laut AWMF angezeigt, wenn …",o:["… sich nach elternzentrierter Intervention keine eindeutige Verbesserung zeigt.","… zusätzlich rezeptive Defizite bestehen.","… weitere Risikofaktoren vorliegen.","… keine weiteren Entwicklungsrisiken vorliegen."],a:[true,true,true,false],ex:"Ohne weitere Risiken kommt eher Watchful Waiting in Frage."},
+{lz:"tp",src:"LZ 4, Frühbereich",t:"sc",q:"Was gehört zum Watchful Waiting?",o:["Regelmässige Nachuntersuchungen, z. B. alle 3 Monate.","Keine weiteren Kontrollen bis zum Kindergarten.","Sofortige kindzentrierte Therapie.","Ausschliesslich ein Elternfragebogen nach einem Jahr."],a:0},
+{lz:"tp",src:"LZ 4, Frühbereich",t:"sc",q:"An wen richtet sich das Heidelberger Elterntraining?",o:["Eltern von 2- bis 3-jährigen Kindern mit deutlich verzögerter Sprachentwicklung.","Eltern von Schulkindern mit Lese-Rechtschreib-Schwäche.","Kita-Fachpersonen von 4- bis 5-Jährigen.","Eltern von Kindern mit phonetischen Störungen."],a:0},
+{lz:"tp",src:"LZ 4, EBP",t:"sc",q:"Welche drei Säulen hat die evidenzbasierte Praxis?",o:["Externe, interne und soziale Evidenz","Diagnostik, Therapie und Beratung","Objektivität, Reliabilität und Validität","Funktion, Aktivität und Partizipation"],a:0},
+{lz:"tp",src:"LZ 4, EBP",t:"sc",q:"Wofür steht das C im PICO-Schema?",o:["Vergleichsintervention (Comparison)","Klinische Erfahrung (Clinical)","Kontextfaktoren (Context)","Kosten (Costs)"],a:0},
+{lz:"tp",src:"LZ 4, Priorisierung",t:"kp",q:"Kriterien zur Priorisierung von Therapiezielen (LZ 4):",o:["Rezeptive Fähigkeiten werden eher vor produktiven aufgebaut.","Stimulierbarkeit ist ein diagnosebezogenes Kriterium.","Morphologisch-syntaktische Ziele kommen grundsätzlich vor lexikalischen.","Die Relevanz für die Alltagskommunikation zählt zu den allgemeinen Kriterien."],a:[true,true,false,true],ex:"Eher lexikalische vor morphologisch-syntaktischen Aspekten."},
+{lz:"tp",src:"GreTa, Therapieplanung",t:"sc",q:"Für welchen Zeitraum sollten Therapieziele laut Güntherot & Gumpert (2017) zunächst gesetzt werden?",o:["Für ein Behandlungsintervall von ca. 10–30 Einheiten","Für die gesamte Therapie bis zum Abschluss","Für jeweils eine Sitzung","Für mindestens zwei Jahre"],a:0,ex:"Therapieplanung ist prozessorientiert und wird laufend angepasst."},
+{lz:"tp",src:"GreTa, SMART",t:"kp",q:"Aussagen zur SMART-Regel:",o:["M steht für messbar, z. B. «in 90 % der Kontexte».","T steht für terminiert, also zeitlich bestimmt.","Komplexe Ziele sollen in Unterziele zerlegt werden.","R bedeutet, dass das Ziel rein rezeptiv formuliert wird."],a:[true,true,true,false],ex:"R = relevant, bedeutsam für das Kind."},
+{lz:"tp",src:"GreTa, Hypothesenbildung",t:"sc",q:"Warum wird ein Therapieziel als Hypothese bezeichnet?",o:["Weil sich erst im Verlauf zeigt, ob das gewählte Ziel richtig war.","Weil es nicht schriftlich festgehalten wird.","Weil es nur auf Testwerten beruht.","Weil die Eltern es formulieren."],a:0},
+{lz:"tp",src:"GreTa, Erwerbskriterium",t:"sc",q:"Ab wann gilt eine Struktur nach Motsch bzw. Kannengieser als erworben?",o:["Bei über 90 % Korrektheit in obligatorischen Kontexten","Bei über 50 % Korrektheit","Beim ersten korrekten Auftreten","Wenn die Eltern es so einschätzen"],a:0,ex:"Dannenbauer setzt die Grenze tiefer: über 50 %."},
+{lz:"tp",src:"Kannengieser, PLAN",t:"kp",q:"Methoden des Patholinguistischen Ansatzes (PLAN):",o:["Inputspezifizierung","Metasprachliches Reflektieren","Kontrastierung von Strukturen","Ausschliesslich Nachsprechübungen ohne Kontext"],a:[true,true,true,false]},
+{lz:"tp",src:"Kannengieser, PLAN",t:"sc",q:"Was kennzeichnet die Inputspezifizierung?",o:["Die Zielstruktur wird häufig und prägnant in normaler Komplexität angeboten, z. B. in Inputgeschichten.","Das Kind muss die Zielstruktur sofort produzieren.","Die Zielstruktur wird stark betont und isoliert präsentiert.","Fehler des Kindes werden explizit benannt."],a:0},
+{lz:"tp",src:"Workshop Fallarbeit",t:"sc",q:"Welcher Schritt gehört NICHT zu den Leitfragen der Fallarbeit im Frühbereich?",o:["Den IQ des Kindes für die Indikation berechnen","Ein sprachliches Profil erstellen","Therapiebedarf und Schwerpunkte ableiten","Überlegungen zur Elternberatung entwickeln"],a:0},
+];
+
+const LZ = [["alle","Alle"],["pp","Phonetik/Phonologie"],["tp","Therapieplanung"]];
+const LZN = Object.fromEntries(LZ);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const L = "abcd";
+const $ = s => document.querySelector(s);
+let filt = "alle";
+try { filt = localStorage.getItem("spra-therapie-topic") || "alle"; } catch (e) {}
+
+function build() {
+  const pool = Q.filter(q => filt === "alle" || String(q.lz) === String(filt));
+  return shuffle(pool).slice(0, N_Q).map(q => {
+    if (q.t === "sc") { const ord = shuffle([0, 1, 2, 3]); return { ...q, o: ord.map(i => q.o[i]), a: ord.indexOf(q.a), ex: q.ex }; }
+    const ord = shuffle([0, 1, 2, 3]); return { ...q, o: ord.map(i => q.o[i]), a: ord.map(i => q.a[i]) };
+  });
+}
+let S;
+function reset() { S = { qs: build(), i: 0, ans: null, checked: false, pts: [] }; render(); window.scrollTo(0, 0); }
+
+function renderFilters() {
+  $("#filters").innerHTML = LZ.map(([v, l]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${String(v) === String(filt)}">${l}</button>`).join("");
+  document.querySelectorAll("#filters .chip").forEach(b => b.onclick = () => {
+    filt = b.dataset.v; try { localStorage.setItem("spra-therapie-topic", filt); } catch (e) {}
+    renderFilters(); reset();
+  });
+}
+
+function score(q, ans) {
+  if (q.t === "sc") return ans === q.a ? 1 : 0;
+  const n = q.a.filter((v, k) => ans[k] === v).length;
+  return n === 4 ? 1 : n === 3 ? 0.5 : 0;
+}
+
+function render() {
+  const { qs, i } = S;
+  if (i >= qs.length) return result();
+  const q = qs[i];
+  if (S.ans === null) S.ans = q.t === "sc" ? -1 : [null, null, null, null];
+  $("#count").textContent = `Frage ${i + 1} / ${qs.length}`;
+  $("#prog").style.width = `${(i / qs.length) * 100}%`;
+  let body = "";
+  if (q.t === "sc") {
+    body = `<div class="opts">${q.o.map((o, k) => {
+      let cls = "opt";
+      if (S.checked) { if (k === q.a) cls += S.ans === k ? " good" : " missed"; else if (S.ans === k) cls += " wrong"; }
+      return `<button type="button" class="${cls}" data-k="${k}" aria-pressed="${S.ans === k}" ${S.checked ? "disabled" : ""}><span class="l">${L[k]}</span><span class="t">${esc(o)}</span></button>`;
+    }).join("")}</div>`;
+  } else {
+    body = `<div class="opts">${q.o.map((o, k) => {
+      const v = S.ans[k];
+      let cls = "kprow", sol = "";
+      if (S.checked) { const ok = v === q.a[k]; cls += ok ? " good" : " wrong"; sol = `<div class="sol">Lösung: <b>${q.a[k] ? "richtig" : "falsch"}</b></div>`; }
+      return `<div class="${cls}"><div class="t"><b>${L[k]}</b>${esc(o)}</div>
+        <div class="rf" role="group" aria-label="Aussage ${L[k]}">
+          <button type="button" data-k="${k}" data-v="1" aria-pressed="${v === true}" ${S.checked ? "disabled" : ""}>richtig</button>
+          <button type="button" data-k="${k}" data-v="0" aria-pressed="${v === false}" ${S.checked ? "disabled" : ""}>falsch</button>
+        </div>${sol}</div>`;
+    }).join("")}</div>`;
+  }
+  let fb = "";
+  if (S.checked) {
+    const p = S.pts[i], cls = p === 1 ? "ok" : p === 0.5 ? "half" : "bad";
+    const head = p === 1 ? "Richtig! (1 Punkt)" : p === 0.5 ? "3 von 4 richtig (½ Punkt)" : q.t === "sc" ? "Leider falsch." : "Weniger als 3 von 4 richtig (0 Punkte)";
+    fb = `<div class="fb ${cls}" role="status"><strong>${head}</strong>${q.ex ? `<p>${esc(q.ex)}</p>` : ""}<span class="src">${esc(q.src)}</span></div>`;
+  }
+  $("#main").innerHTML = `<section class="card">
+    <div class="kind"><span class="tag">Lernziel ${q.lz}</span><span class="mode ${q.t}">${q.t === "sc" ? "Single Choice" : "Kprim"}</span></div>
+    <h1 class="q">${esc(q.q)}</h1>
+    ${q.t === "kp" ? `<p class="hint">Für jede Aussage: richtig oder falsch?</p>` : `<p class="hint">Eine Antwort ist richtig.</p>`}
+    ${body}${fb}</section>`;
+  if (q.t === "sc") document.querySelectorAll(".opt").forEach(b => b.onclick = () => { S.ans = +b.dataset.k; render(); });
+  else document.querySelectorAll(".rf button").forEach(b => b.onclick = () => { S.ans[+b.dataset.k] = b.dataset.v === "1"; render(); });
+  const ready = q.t === "sc" ? S.ans >= 0 : S.ans.every(v => v !== null);
+  $("#actions").innerHTML = S.checked
+    ? `<button class="btn" id="next" type="button">${i + 1 < qs.length ? "Weiter" : "Auswertung"}</button>`
+    : `<button class="btn" id="check" type="button" ${ready ? "" : "disabled"}>Prüfen</button>`;
+  if ($("#check")) $("#check").onclick = () => {
+    S.pts[i] = score(q, S.ans); S.checked = true; render();
+    $("#main .fb")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  };
+  if ($("#next")) $("#next").onclick = () => { S.i++; S.ans = null; S.checked = false; render(); window.scrollTo(0, 0); };
+}
+
+function result() {
+  const { qs, pts } = S, tot = pts.reduce((a, b) => a + b, 0);
+  $("#count").textContent = "Fertig"; $("#prog").style.width = "100%";
+  const pct = tot / qs.length;
+  const msg = pct >= 0.9 ? "Sehr sicher." : pct >= 0.7 ? "Gut – die halben und falschen Punkte nochmals anschauen." : pct >= 0.5 ? "Solide Basis, die markierten Themen wiederholen." : "Diese Lernziele nochmals durchgehen.";
+  $("#main").innerHTML = `<section class="card"><span class="tag">Ergebnis</span>
+    <div class="score">${String(tot).replace(".", ",")}<span> / ${qs.length} Punkte</span></div>
+    <p class="sub">${msg}</p>
+    <ol class="review">${qs.map((q, k) => `<li><span class="p ${pts[k] === 1 ? "y" : pts[k] ? "h" : "n"}">${pts[k] === 0.5 ? "½" : pts[k]}</span><div>${esc(q.q)}<br><small style="color:var(--ink-3)">${LZN[q.lz]} · ${q.t === "sc" ? "Single Choice" : "Kprim"}</small></div></li>`).join("")}</ol></section>`;
+  $("#actions").innerHTML = `<button class="btn" id="again" type="button">Neuer Test</button>`;
+  $("#again").onclick = reset;
+}
+
+renderFilters(); reset();
+</script>
+
+</body>
+</html>
